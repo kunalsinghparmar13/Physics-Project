@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+# MediaPipe Tasks model (downloaded locally, only needed for newer mediapipe)
+hand_landmarker.task
