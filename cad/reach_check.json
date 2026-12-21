@@ -1,0 +1,18 @@
+{
+  "units": "mm",
+  "L1": 300.0,
+  "L2": 200.0,
+  "full_stretch": 500.0,
+  "fully_folded": 100.00000000000153,
+  "folded_at_joint_limit": 161.48360679971637,
+  "t2_limit_deg": 150.0,
+  "fk_poses_checked": 399,
+  "fk_max_error_mm": 6.781449881313106e-05,
+  "quill_clearance_to_link1_at_limit": 61.999999999999986,
+  "config_expected": {
+    "full_stretch": 500.0,
+    "fully_folded": 100.0,
+    "folded_at_joint_limit": 161.48359528406394
+  },
+  "pass": true
+}
