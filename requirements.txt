@@ -1,0 +1,10 @@
+# Runtime (Python 3.9 - 3.12)
+opencv-python
+mediapipe<0.10.22   # keeps mp.solutions.hands; newer versions need hand_landmarker.task
+pygame
+numpy
+pytest
+
+# CAD scripts only (cad/build_step.py, cad/drawing.py); Blender is installed separately
+# cadquery
+# matplotlib
