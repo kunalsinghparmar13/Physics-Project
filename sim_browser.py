@@ -26,11 +26,9 @@ import pygame  # noqa: E402
 import config  # noqa: E402
 import main  # noqa: E402
 import sim  # noqa: E402
-from kinematics.kinematics import fk  # noqa: E402
 
 PORT = int(os.environ.get("PORT", 8765))
 mouse = {"pos": (400, 350), "down": False}
-joints = {"now": None}              # set in full-arm mode: the two angles come straight from the user's arm
 state = {"png": b"", "info": {}}
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 eyes = {"tracker": None, "lock": threading.Lock()}
@@ -51,7 +49,7 @@ p{max-width:800px;line-height:1.5}nav a{display:inline-block;padding:7px 12px;ma
 <div id=eye hidden></div>
 <img id=view alt="SCARA arm seen from above" draggable=false>
 <p>Move the mouse over the picture to move the arm. Hold the left button to close the gripper.<br>
-Camera mode 1: your palm moves the arm. Mode 2: your shoulder and elbow turn the two joints. In both, pinch or make a fist to close the gripper.<br>
+Palm mode: move your palm left or right, and forward or back, to move the arm the same way. Full-arm mode: the same with your whole arm. In both, pinch or make a fist to close the gripper.<br>
 Blue is link 1 (300 mm), orange is link 2 (200 mm), the red ring is the target.</p>
 <script>
 const v=document.getElementById('view'),b=document.getElementById('auto');let t0=0,down=false,busy=false,next=null;
@@ -78,14 +76,12 @@ def start_tracker():
         if eyes["tracker"] is None:
             eyes["tracker"] = gestures.GestureTracker()
         eyes["tracker"].reset()
-        joints["now"] = None
 
 
 def see(jpg, arm, mode):
     """One mirrored camera picture -> what the page needs; on the SCARA tab it also moves the team's simulation."""
     import cv2
     import numpy as np
-    import vision
     if eyes["tracker"] is None:
         raise RuntimeError("press Use my camera again")
     rgb = cv2.cvtColor(cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
@@ -95,18 +91,10 @@ def see(jpg, arm, mode):
     if arm == "scara":
         if hand:
             mouse["down"] = bool(hand["pinch"] or sum(hand["bends"][1:]) / 4 > 0.6)
-        if mode == "palm":
-            joints["now"] = None
-            if hand:
-                put_target(*vision.image_to_workspace(hand["u"], hand["v"]))
-        elif d["arm"]:                                   # the user's upper arm and elbow angles
-            # right side of the picture: same angle. Left side: turned a quarter, because the base cannot turn past 180
-            t1 = d["arm"]["flat1"]
-            t1 = (t1 + 180) % 360 - 180 if d["arm"]["right"] else t1 % 360 - 90
-            t1 = min(max(math.radians(t1), config.T1_MIN), config.T1_MAX)
-            t2 = min(max(math.radians(d["arm"]["flat2"]), config.T2_MIN), config.T2_MAX)
-            joints["now"] = (t1, t2)
-            put_target(*fk(t1, t2))
+        move = (hand and hand["move"]) if mode == "palm" else (d["arm"] and d["arm"]["move"])
+        if move:                                             # right -> x, forward -> y; the whole arm moves further than the palm
+            k = 0.02 if mode == "palm" else 0.012
+            put_target(min(max(k * move[0], config.X_MIN), config.X_MAX), min(max(0.28 + k * move[2], config.Y_MIN), config.Y_MAX))
     return d
 
 
@@ -148,7 +136,6 @@ class Handler(BaseHTTPRequestHandler):
             return
         d = json.loads(body)
         mouse["pos"], mouse["down"] = (float(d["x"]), float(d["y"])), bool(d["down"])
-        joints["now"] = None
         self.reply(b"ok", "text/plain")
 
     def log_message(self, *a):
@@ -159,8 +146,7 @@ def patch():
     """Swap the desktop window and mouse for the browser's."""
     pygame.mouse.get_pos = lambda: mouse["pos"]
     pygame.mouse.get_pressed = lambda *a: (mouse["down"], False, False)
-    draw, ik = sim.ArmSim.draw, main.ik
-    main.ik = lambda x, y: (*joints["now"], False) if joints["now"] else ik(x, y)
+    draw = sim.ArmSim.draw
 
     def draw_and_share(self, t1, t2, target=None, pinch=False, clamped=False):
         draw(self, t1, t2, target=target, pinch=pinch, clamped=clamped)

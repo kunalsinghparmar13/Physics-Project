@@ -107,21 +107,6 @@ def test_palm_position_size_and_tilt():
     assert G.palm_pose(lean, 4 / 3)[3] > 15
 
 
-def body(sh, el, wr):
-    w = [(0, 0, 0)] * 33
-    w[11], w[13], w[15] = sh, el, wr
-    return w
-
-
-def test_arm_angles():
-    hang = body((.2, -.5, 0), (.2, -.2, 0), (.2, .05, 0))
-    a = G.arm_pose(hang, hang, 0, 1)
-    assert a["lift"] < 1 and a["elbow"] > 179 and abs(a["flat1"] + 90) < 1 and abs(a["flat2"]) < 1
-    bent = body((.2, -.5, 0), (.5, -.5, 0), (.5, -.75, 0))        # upper arm out to the side, forearm up
-    a = G.arm_pose(bent, bent, 0, 1)
-    assert abs(a["lift"] - 90) < 1 and abs(a["elbow"] - 90) < 1 and abs(a["flat1"]) < 1 and abs(a["flat2"] - 90) < 1 and a["side"] > .5
-
-
 def test_filter_steadies_noise_and_follows_movement():
     random.seed(1)
     f = G.OneEuro()
@@ -130,3 +115,68 @@ def test_filter_steadies_noise_and_follows_movement():
     f = G.OneEuro()
     out = [f(min(1, max(0, (i - 10) / 10)), i / 30) for i in range(40)]
     assert out[-1] > .97 and out[22] > .75                         # catches a fast move within about 0.1 s
+
+
+def test_palm_directions_do_not_mix():
+    # the same palm, 10 cm to the right, seen from 50 cm and then from 40 cm: only "forward" may change
+    far = G.palm_move(.5 + 10 / G.VIEW_CM * 3 / 4, .5, 1, 4 / 3)
+    close = G.palm_move(.5 + 10 / G.VIEW_CM * 3 / 4 * 1.25, .5, 1.25, 4 / 3)
+    assert abs(far[0] - 10) < 1e-6 and abs(close[0] - 10) < 1e-6 and far[2] == 0 and abs(close[2] - 10) < 1e-6
+    assert G.palm_move(.5, .3, 1, 4 / 3)[1] > 0 and G.palm_move(.5, .5, .8, 4 / 3)[2] < 0
+
+
+def reach_test(moves, face=1.0):
+    """Moves in cm (right, up, forward) from a start 80 cm from the camera, shoulders 110 cm away -> what ArmReach says."""
+    f, a, out = G.START_CM / G.VIEW_CM, G.ArmReach(), None
+    for m, n in [((0, 0, 0), 20)] + [(m, 40) for m in moves]:
+        d = 80 - m[2]
+        for _ in range(n):
+            out = a.update((m[0] * f / d, (15 - m[1]) * f / d), 80 / d, face if any(m) else 1.0, ((0.0, 0.0), 110.0, 30.0 + (m[2] if face < .5 else 0)))
+    return out
+
+
+def test_whole_arm_directions_do_not_mix():
+    for m in ((20, 0, 0), (0, 20, 0), (0, 0, 25), (-15, -10, -20)):
+        assert max(abs(a - b) for a, b in zip(reach_test([m]), m)) < .1, m
+        assert max(abs(a - b) for a, b in zip(reach_test([m], face=0.0), m)) < .1, m     # palm turned away: body points
+
+
+def test_leaning_sideways_is_not_an_arm_movement():
+    f, a = G.START_CM / G.VIEW_CM, G.ArmReach()
+    for _ in range(20):
+        a.update((0, 0), 1.0, 1.0, ((0.0, -.1), 80.0, 0.0))
+    x = a.update((10 * f / a.start["d"], 0), 1.0, 1.0, ((10 * f / 80, -.1), 80.0, 0.0))
+    assert max(abs(v) for v in x) < 1e-6
+
+
+def test_a_far_hand_does_not_spoil_the_calibration():
+    c = G.Calibration()
+    for _ in range(15):
+        c.update(hand(), [.9, 1, .9, .7])
+    for _ in range(200):
+        c.update(hand(), [1.2, 1.3, 1.2, 1])
+    assert all(abs(a / b - 1.05) < 1e-3 for a, b in zip(c.reach, [.9, 1, .9, .7]))
+
+
+def test_start_pose_waits_for_an_open_palm():
+    a = G.ArmReach()
+    for near, face in ((None, 0.0), (1.0, 0.2)):
+        for _ in range(100):
+            assert a.update((0, 0), near, face, ((0.0, -.1), 110.0, 30.0)) is None
+    for _ in range(G.START_FRAMES):
+        out = a.update((0, 0), 1.0, 0.9, ((0.0, -.1), 110.0, 30.0))
+    assert out == (0, 0, 0)
+
+
+def test_arm_fit_finds_the_bones():
+    f, ds, sh = G.START_CM / G.VIEW_CM, 75.0, (0.15, 0.2)
+    unit = lambda up, side: (math.cos(math.radians(up)) * math.sin(math.radians(side)), math.sin(math.radians(up)), math.cos(math.radians(up)) * math.cos(math.radians(side)))
+    for lift, up in ((80, 85), (80, 45), (90, 10), (40, 45), (20, 0)):
+        a, b = unit(lift - 90, 25), unit(up, -10)
+        see = lambda p: ((sh[0] * ds / f + p[0]) * f / (ds - p[2]), -(-sh[1] * ds / f + p[1]) * f / (ds - p[2]))
+        e = [G.UPPER * v for v in a]
+        w = [p + G.FORE * v for p, v in zip(e, b)]
+        rough = (unit(lift - 100, 10), unit(up - 15, 0))                    # the body tracker is only roughly right
+        for hand in ((ds - w[2], 1.0), None):
+            q, r = G.fit_arm(sh, ds, (*see(e), 1.0), (*see(w), 1.0), hand, rough)
+            assert abs(90 + G.slope(q) - lift) < 6 and abs(G.slope(r) - up) < (4 if hand else 13), (lift, up, hand, 90 + G.slope(q), G.slope(r))

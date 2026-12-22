@@ -14,7 +14,7 @@ label{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:cente
 <div id=info>Loading the model…</div><div id=warn role=status></div>
 <button id=demo>Start demo</button><button id=home>Home</button><button id=cov>Covers off</button><button id=cam aria-pressed=false>Use my camera</button><span id=modes></span>
 <div id=s></div>
-<p><b>Palm mode:</b> start with an open hand facing the camera. Move your palm left, right, up and down. Closer to the camera reaches further out. Tilt your hand to roll it. Each finger moves the same finger of the robot.<br><b>Full-arm mode:</b> lift your upper arm to raise the robot, straighten your elbow to stretch it out, and swing your arm sideways to turn the base. Fingers work too.</p>
+<p><b>Camera:</b> choose a mode, press Use my camera and hold the start position for a second. The table shows which movement does what. <b>Set start position</b> learns it again at any time.</p>
 <p>Drag to look around, scroll to zoom. The x, y and z sliders move the wrist to a point and keep the hand hanging down. The arm stops by itself before it touches the floor or its own base.</p>
 <script type=module>
 import{cameraControl}from'/web/camera.js';
@@ -53,9 +53,9 @@ async function load(){const[a,b]=await Promise.all([fetch('/web/robot_arm.json')
  for(const c of M.cords){c.vao=gl.createVertexArray();gl.bindVertexArray(c.vao);c.b=buf(gl.ARRAY_BUFFER,new Float32Array(b,c.shapes,c.verts*3*(M.steps+1)));gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(2);buf(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(b,c.index,c.count))}
  floor=gl.createVertexArray();gl.bindVertexArray(floor);buf(gl.ARRAY_BUFFER,new Float32Array([-3,-3,0,3,-3,0,-3,3,0,3,3,0]));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
  requestAnimationFrame(frame)}
-let cam={az:-54,el:15,d:1.75};
+let cam={az:-54,el:15,d:1.75,up:0};
 function view(){const c=$('c'),r=c.getBoundingClientRect(),p=Math.min(devicePixelRatio,2);const w=Math.round(r.width*p),h=Math.round(r.height*p);if(c.width!=w||c.height!=h){c.width=w;c.height=h}
- const a=cam.az*D,e=cam.el*D,t=[.14,0,.33],z=[Math.cos(e)*Math.cos(a),Math.cos(e)*Math.sin(a),Math.sin(e)],E=t.map((v,i)=>v+z[i]*cam.d),x=[-Math.sin(a),Math.cos(a),0],y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]],dt=(u)=>-(u[0]*E[0]+u[1]*E[1]+u[2]*E[2]);
+ const a=cam.az*D,e=cam.el*D,t=[.14,0,.33+cam.up],z=[Math.cos(e)*Math.cos(a),Math.cos(e)*Math.sin(a),Math.sin(e)],E=t.map((v,i)=>v+z[i]*cam.d),x=[-Math.sin(a),Math.cos(a),0],y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]],dt=(u)=>-(u[0]*E[0]+u[1]*E[1]+u[2]*E[2]);
  const V=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,dt(x),dt(y),dt(z),1]),f=Math.max(2.9,2.9*h/w*1.1),n=.05,F=12;
  return[mul(new Float32Array([f*h/w,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0]),V),E,w,h]}
 // Fixed parts, sizes in metres from the model: floor, foot with bolt heads, drum, then the stand and its motor, which turn with the base.
@@ -98,14 +98,17 @@ for(const k in LIM){const[a,b,n]=LIM[k],l=document.createElement('label');l.inne
 window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointercancel',()=>drag=false);
 // what the camera sees (gestures.py) -> joint goals
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'new',onStart:()=>{stop();cam.d=Math.max(cam.d,2.2);msg=held='';route=lift()},onTarget:d=>{const g=fromCamera(d,goal);if(g){held='';goal=g}}});
+const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'new',onStop:()=>{cam.up=0},onStart:()=>{stop();cam.d=Math.max(cam.d,2.2);msg=held='';route=lift()},onTarget:d=>{cam.up+=((d.mode=='arm'?.18:0)-cam.up)*.15;if(d.mode=='arm'&&cam.up<.17)cam.d=Math.max(cam.d,2.7);const g=fromCamera(d,goal);if(g){held='';goal=g}}});
+// joints for the reachable point nearest to radius r, direction s, height z
+function reach(r,s,z){let best=null,far=1e9;for(let h=385;h<=680;h+=5)for(let k=300;k<=560;k+=5){const e=Math.hypot(h-z,k-r);if(e>=far)continue;const q=ik(k*Math.cos(s),k*Math.sin(s),h);if(q){best=q;far=e}}if(far<=6)best=ik(r*Math.cos(s),r*Math.sin(s),z)||best;return best}
 function fromCamera(d,was){const h=d.hand,a=d.arm;let g={...was};if(h)h.bends.forEach((v,i)=>g['f'+i]=lim(v,...LIM['f'+i]));
  const roll=h?Math.sign(h.tilt)*Math.max(0,Math.abs(h.tilt)-8):0;
- if(d.mode=='palm'){if(!h)return null;const s=lim((h.u-.5)/.32,-1,1)*65*D,z=385+200*lim((.78-h.v)/.5,0,1);let r=lim(380+260*Math.log(h.near),300,560),q=null;
-  for(let i=0;i<40&&!q;i++){q=ik(r*Math.cos(s),r*Math.sin(s),z);r+=Math.sign(380-r)*Math.min(8,Math.abs(380-r))}if(!q)return null;return{...g,...q,j4:lim(roll,-80,80)}}
- if(!a)return null;const w=a.right?1:-1;g.j1=w*lim((a.out*w-.4)/.55,-1,1)*70;g.j2=lim(35-(a.lift-20)*.75,-35,35);g.j3=lim(90-a.elbow,LIM.j3[0],LIM.j3[1]);
- for(let i=0;i<60&&fk(g)[2]<392;i++){if(g.j2>-20)g.j2-=2;else g.j3-=2}
- g.j5=lim(g.j2+g.j3,0,110);g.j4=lim(roll,-80,80);return g}window.fromCamera=fromCamera;window.look=()=>({goal:{...goal},cur:{...cur}});
+ // full arm: every part of the user's arm turns the same part of the robot; the forearm points where the user's forearm points
+ if(d.mode=='arm'){const p=a&&a.parts;if(!p)return null;const up=lim(p.slope,-25,78),top=Math.min(60,60-up),j2=-45+(top+45)*lim(p.lift/100,0,1.1),lean=Math.sign(p.lean)*1.6*Math.max(0,Math.abs(p.lean)-18);
+  return{...g,j1:lim(1.2*p.swing,-80,80),j2,j3:lim(-up-j2,-60,45),j4:lim(roll,-80,80),j5:lim(90-lean,20,110)}}
+ // palm: robot mm per cm of palm
+ const m=h&&h.move;if(!m)return null;const[X,Y,Z]=m.map(v=>15*v),s=lim(Math.atan2(X,Math.max(380+Z,250)),-1.4,1.4),z=lim(485+Y,385,620),r=lim(Math.hypot(X,380+Z),300,560),q=reach(r,s,z);
+ return q&&{...g,...q,j4:lim(roll,-80,80)}}window.fromCamera=fromCamera;window.look=()=>({goal:{...goal},cur:{...cur}});
 $('demo').onclick=()=>{if(eye.on())eye.stop();msg=held='';route=[];if(t0)stop();else{route=[...lift(),{...demoAt(0)}];t0=performance.now();$('demo').textContent='Stop demo'}};$('home').onclick=()=>{if(eye.on())eye.stop();stop();msg=held='';route=lift();goal={...HOME};sync()};$('cov').onclick=()=>{covers=!covers;$('cov').textContent=covers?'Covers off':'Covers on'};
 let dr=null;$('c').onpointerdown=e=>{dr=[e.clientX,e.clientY];$('c').setPointerCapture(e.pointerId)};$('c').onpointermove=e=>{if(!dr)return;cam.az-=(e.clientX-dr[0])*.4;cam.el=Math.max(-5,Math.min(88,cam.el+(e.clientY-dr[1])*.4));dr=[e.clientX,e.clientY]};$('c').onpointerup=()=>dr=null;$('c').onwheel=e=>{e.preventDefault();cam.d=Math.max(.5,Math.min(5,cam.d*Math.exp(e.deltaY*.001)))};
 // self test, used to check the page against Blender

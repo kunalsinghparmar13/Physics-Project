@@ -12,18 +12,18 @@ canvas{display:block;width:100%;height:min(62vh,640px);border:1px solid #cbd5e1;
 <div id=info>Loading the model…</div><div id=warn role=status></div>
 <button id=auto aria-pressed=false>Start auto demo</button><button id=top aria-pressed=false>View from above</button><button id=cov aria-pressed=false>Hand cover off</button><button id=cam aria-pressed=false>Use my camera</button><span id=modes></span>
 <p>Move the mouse over the picture to move the arm. Hold the left button to close the hand. Drag with the right button to look around, scroll to zoom.<br>
-<b>Palm mode:</b> your palm moves the arm. <b>Full-arm mode:</b> your shoulder and elbow turn the two joints. In both, each finger moves the same finger of the hand.<br>
+<b>Camera:</b> choose a mode, press Use my camera and hold your open palm still for a second. The table shows which movement does what. <b>Set start position</b> learns it again.<br>
 Blue is link 1 (300 mm), orange is link 2 (200 mm), the red ring is the target.</p>
 <script type=module>
 import{cameraControl}from'/web/camera.js';
 const D=Math.PI/180,$=i=>document.getElementById(i),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-let M,st={theta1:90,theta2:0,target:[0,.3],tip:[0,.5],closed:false,clamped:false},cur={t1:90,t2:0,f:[0,0,0,0,0]},hand=null,cover=true,last=0,live=true;
+let M,st={theta1:90,theta2:0,target:[0,.3],tip:[0,.5],closed:false,clamped:false},cur={t1:90,t2:0,z:0,f:[0,0,0,0,0]},hand=null,down40=0,cover=true,last=0,live=true;
 const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o};
 const turn=a=>{const c=Math.cos(a*D),s=Math.sin(a*D);return new Float32Array([c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1])};
 const put=(x,y,z,s=1)=>new Float32Array([s,0,0,0,0,s,0,0,0,0,1,0,x,y,z,1]);
 // q: t1, t2 in degrees, f = grip of thumb, index, middle, ring, little (0 open, 1 pinch)
 function pose(q){return M.nodes.reduce((w,n)=>{let m=n.m[0];if(n.m.length>1){const g=lim(q.f[n.finger],0,1)*M.steps,i=Math.min(M.steps-1,Math.floor(g)),f=g-i;m=n.m[i].map((v,k)=>v+(n.m[i+1][k]-v)*f)}
- if(n.name=='J1_Shoulder')m=mul(m,turn(q.t1));if(n.name=='J2_Elbow')m=mul(m,turn(q.t2));w.push(n.parent<0?m:mul(w[n.parent],m));return w},[])}
+ if(n.name=='J1_Shoulder')m=mul(m,turn(q.t1));if(n.name=='J2_Elbow')m=mul(m,turn(q.t2));if(n.name=='J3_Quill'&&q.z)m=mul(m,put(0,0,q.z));w.push(n.parent<0?m:mul(w[n.parent],m));return w},[])}
 const gl=$('c').getContext('webgl2',{antialias:true});
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
 const pr=gl.createProgram();
@@ -56,8 +56,8 @@ function draw(){W=pose(cur);const v=view(),q=W[M.nodes.findIndex(n=>n.name=='J3_
 async function poll(){for(;;){try{const s=await fetch('/state').then(r=>r.json());if('theta1' in s)st=s;live=true}catch{live=false;await new Promise(r=>setTimeout(r,500))}await new Promise(r=>setTimeout(r,20))}}
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;const e=1-Math.exp(-dt*25);cur.t1+=(st.theta1-cur.t1)*e;cur.t2+=(st.theta2-cur.t2)*e;
  // with the camera every finger follows its own; otherwise the whole hand opens or closes
- const f=eye.on()&&hand?hand:Array(5).fill(st.closed?1:0);cur.f=cur.f.map((v,i)=>v+lim(f[i]-v,-3*dt,3*dt));draw();
- $('info').textContent=`Shoulder ${st.theta1.toFixed(1)}°, elbow ${st.theta2.toFixed(1)}°. Tip at x ${(st.tip[0]*1000).toFixed(0)}, y ${(st.tip[1]*1000).toFixed(0)} mm. Gripper ${st.closed?'closed':'open'}.`;
+ const f=eye.on()&&hand?hand:Array(5).fill(st.closed?1:0);cur.f=cur.f.map((v,i)=>v+lim(f[i]-v,-3*dt,3*dt));const z=eye.on()?down40:0;cur.z+=lim(z-cur.z,-.08*dt,.08*dt);draw();
+ $('info').textContent=`Shoulder ${st.theta1.toFixed(1)}°, elbow ${st.theta2.toFixed(1)}°. Tip at x ${(st.tip[0]*1000).toFixed(0)}, y ${(st.tip[1]*1000).toFixed(0)} mm. Hand ${st.closed?'closed':'open'}${cur.z<-.0005?`, lowered ${(-cur.z*1000).toFixed(0)} mm`:''}.`;
  $('warn').textContent=live?st.clamped?'The target is out of reach, so the arm goes as near as it can.':'':'The simulation has stopped. Start sim_browser.py again.';requestAnimationFrame(frame)}
 let next=null,busy=false,down=false,t0=0,look=null;
 async function send(x,y,d){next=[400+700*x,560-700*y,d];if(busy)return;busy=true;while(next){const n=next;next=null;await fetch('/mouse',{method:'POST',body:JSON.stringify({x:n[0],y:n[1],down:n[2]})}).catch(()=>{})}busy=false}
@@ -65,7 +65,7 @@ async function send(x,y,d){next=[400+700*x,560-700*y,d];if(busy)return;busy=true
 function spot(e){const r=$('c').getBoundingClientRect(),v=view(),a=((e.clientX-r.left)/r.width*2-1)/(v.f*v.k),b=(1-(e.clientY-r.top)/r.height*2)/v.f,d=[0,1,2].map(i=>v.x[i]*a+v.y[i]*b-v.z[i]),h=.2032;if(d[2]>-.02)return null;const s=(h-v.E[2])/d[2];return[v.E[0]+d[0]*s,v.E[1]+d[1]*s]}
 const at=e=>{const p=M&&spot(e);if(p)send(p[0],p[1],down)};
 function stop(){t0=0;$('auto').textContent='Start auto demo';$('auto').setAttribute('aria-pressed',false)}
-const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'scara',onStart:()=>{stop();hand=null},onStop:()=>hand=null,onTarget:d=>{if(d.hand)hand=d.hand.bends.map(b=>lim((b-.15)/.45,0,1))}});
+const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'scara',onStart:()=>{stop();hand=null;down40=0},onStop:()=>hand=null,onTarget:d=>{const m=d.mode=='palm'?d.hand?.move:d.arm?.move,k=d.mode=='palm'?5:12;if(m)down40=-.04*lim((k-m[1])/(2*k),0,1);if(d.hand)hand=d.hand.bends.map(b=>lim((b-.15)/.45,0,1))}});
 const c=$('c');c.oncontextmenu=e=>e.preventDefault();
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(e.button){look=[e.clientX,e.clientY];return}if(eye.on())return;stop();down=true;at(e)};
 c.onpointermove=e=>{if(look){cam.az-=(e.clientX-look[0])*.4;cam.el=lim(cam.el+(e.clientY-look[1])*.4,2,89);look=[e.clientX,e.clientY];above(false);return}if(!t0&&!eye.on())at(e)};
@@ -79,6 +79,6 @@ const P=[[.25,.2,0],[.25,.2,1],[.1,.38,1],[-.25,.25,1],[-.25,.25,0],[0,.4,0],[.2
 setInterval(()=>{if(!t0)return;const s=(performance.now()-t0)/1400%(P.length-1),i=Math.floor(s),f=Math.min(1,(s-i)*1.4),k=f*f*(3-2*f),a=P[i],b=P[i+1];send(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,!!(f<1?a[2]:b[2]))},40);
 // checks used while testing: page against Blender, and the current state
 window.selfTest=()=>Math.max(...M.check.flatMap(k=>{const w=pose({t1:k.t1,t2:k.t2,f:Array(5).fill(k.g)});return Object.entries(k.at).map(([n,m])=>{const i=M.nodes.findIndex(o=>o.name==n),r=n=='TCP'?mul(w[M.nodes.findIndex(o=>o.name=='J3_Quill')],new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,...M.tcp,1])):w[i];return 1000*Math.hypot(r[12]-m[12],r[13]-m[13],r[14]-m[14])})}));
-window.look=()=>({cur:{t1:cur.t1,t2:cur.t2,f0:cur.f[0],f1:cur.f[1],f2:cur.f[2],f3:cur.f[3],f4:cur.f[4]},st});window.setCam=o=>Object.assign(cam,o);
+window.look=()=>({cur:{z:cur.z*1000,t1:cur.t1,t2:cur.t2,f0:cur.f[0],f1:cur.f[1],f2:cur.f[2],f3:cur.f[3],f4:cur.f[4]},st});window.setCam=o=>Object.assign(cam,o);
 load().catch(e=>$('info').textContent='Could not load the model: '+e.message);
 </script></html>
