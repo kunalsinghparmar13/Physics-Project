@@ -1,0 +1,125 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>New robot arm simulation</title>
+<style>
+body{margin:0;padding:12px 16px;font:15px system-ui;background:#f3f4f6;color:#1f2937}
+nav a,button{display:inline-block;font:inherit;padding:7px 12px;margin:0 6px 8px 0;border:1px solid #94a3b8;border-radius:6px;background:#fff;color:inherit;text-decoration:none;cursor:pointer}
+nav a[aria-current],button[aria-pressed=true]{background:#1f2937;color:#fff}
+canvas{display:block;width:100%;height:min(56vh,560px);border:1px solid #cbd5e1;border-radius:8px;touch-action:none;cursor:grab}
+#s{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 20px;margin:10px 0}
+label{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:center}input{width:100%}output{text-align:right;font-variant-numeric:tabular-nums}
+#stage{position:relative}#eye{position:absolute;left:10px;top:10px;width:min(38%,300px);font-size:13px;pointer-events:none}
+#info{margin:10px 0 4px;font-variant-numeric:tabular-nums}#warn{color:#b91c1c;font-weight:600;min-height:1.4em}
+</style>
+<nav><a href="/">SCARA (team code)</a><a href="/arm" aria-current=page>New robot arm (3D)</a></nav>
+<div id=stage><canvas id=c aria-label="3D view of the robot arm"></canvas><div id=eye hidden></div></div>
+<div id=info>Loading the model…</div><div id=warn role=status></div>
+<button id=demo>Start demo</button><button id=home>Home</button><button id=cov>Covers off</button><button id=cam aria-pressed=false>Use my camera</button><span id=modes></span>
+<div id=s></div>
+<p><b>Palm mode:</b> start with an open hand facing the camera. Move your palm left, right, up and down. Closer to the camera reaches further out. Tilt your hand to roll it. Each finger moves the same finger of the robot.<br><b>Full-arm mode:</b> lift your upper arm to raise the robot, straighten your elbow to stretch it out, and swing your arm sideways to turn the base. Fingers work too.</p>
+<p>Drag to look around, scroll to zoom. The x, y and z sliders move the wrist to a point and keep the hand hanging down. The arm stops by itself before it touches the floor or its own base.</p>
+<script type=module>
+import{cameraControl}from'/web/camera.js';
+const D=Math.PI/180,$=i=>document.getElementById(i),S={},LIM={j1:[-170,170,'Base'],j2:[-45,80,'Shoulder'],j3:[-60,45,'Elbow'],j4:[-180,180,'Forearm roll'],j5:[0,110,'Wrist'],grip:[0,1,'All fingers'],f0:[.15,.6,'Thumb'],f1:[0,1,'Index'],f2:[0,1,'Middle'],f3:[0,1,'Ring'],f4:[0,1,'Little'],x:[-600,600,'Wrist x mm'],y:[-600,600,'Wrist y mm'],z:[250,850,'Wrist z mm']};
+const all=c=>({f0:c,f1:c,f2:c,f3:c,f4:c}),gripAll=g=>all(.15+.45*g*g*(3-2*g)),HOME={j1:0,j2:-12,j3:45,j4:0,j5:33,...all(.15)};let goal={...HOME},cur={...HOME},covers=true,t0=0,M,W=[];
+const UP=300,FO=360,H=290;
+export function fk(q){const a=q.j2*D,b=(q.j2+q.j3)*D,r=UP*Math.sin(a)+FO*Math.cos(b);return[r*Math.cos(q.j1*D),r*Math.sin(q.j1*D),H+UP*Math.cos(a)-FO*Math.sin(b)]}
+// wrist point -> joints: two-link triangle, both elbow solutions tried, hand kept vertical (j5 = j2 + j3)
+export function ik(x,y,z){const r=Math.hypot(x,y),h=z-H,d=Math.hypot(r,h);if(d<1||d>UP+FO||d<FO-UP)return null;
+ const al=Math.atan2(r,h),c=(UP*UP+d*d-FO*FO)/(2*UP*d);if(Math.abs(c)>1)return null;
+ for(const s of[-1,1]){const j2=al+s*Math.acos(c),b=Math.atan2(-(h-UP*Math.cos(j2)),r-UP*Math.sin(j2));const q={j1:Math.atan2(y,x)/D,j2:j2/D,j3:(b-j2)/D,j4:0,j5:b/D};
+  if(['j1','j2','j3','j5'].every(k=>q[k]>=LIM[k][0]-1e-6&&q[k]<=LIM[k][1]+1e-6))return q}return null}
+const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o};
+const local=(l,[x,y,z])=>{const a=Math.cos(x),b=Math.sin(x),c=Math.cos(y),d=Math.sin(y),e=Math.cos(z),f=Math.sin(z);return new Float32Array([c*e,c*f,-d,0,b*d*e-a*f,b*d*f+a*e,b*c,0,a*d*e+b*f,a*d*f-b*e,a*c,0,...l,1])};
+const AX={J1_Turn:[2,1,'j1'],J2_Shoulder:[1,1,'j2'],J3_Elbow:[1,1,'j3'],J4_Roll:[0,1,'j4'],J5_Wrist:[1,-1,'j5']};
+function pose(q){return M.nodes.reduce((w,n)=>{const g=(n.finger<0?0:q['f'+n.finger])*M.steps,i=Math.min(M.steps-1,Math.floor(g)),f=g-i;let r=n.rot.length>1?n.rot[i].map((v,k)=>v+(n.rot[i+1][k]-v)*f):[...n.rot[0]];const a=AX[n.name];if(a)r[a[0]]=a[1]*q[a[2]]*D;const m=local(n.loc,r);w.push(n.parent<0?m:mul(w[n.parent],m));return w},[])}
+const gl=$('c').getContext('webgl2',{antialias:true});
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 p2;uniform mat4 V,M;uniform float f;out vec3 w,m;void main(){vec4 q=M*vec4(mix(p,p2,f),1);w=q.xyz;m=mat3(M)*n;gl_Position=V*q;}`));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`in vec3 w,m;uniform vec3 C,E;uniform float R,G;out vec4 o;void main(){vec3 e=normalize(E-w);
+if(G>.5){vec2 g=abs(fract(w.xy*10.-.5)-.5)/fwidth(w.xy*10.);float l=1.-min(min(g.x,g.y),1.);float k=smoothstep(1.4,.3,length(w.xy));o=vec4(mix(vec3(.90,.91,.93),vec3(.74,.77,.81),l*k),1);return;}
+vec3 n=length(m)<.1?normalize(cross(dFdx(w),dFdy(w))):normalize(m);if(dot(n,e)<0.)n=-n;vec3 a=normalize(vec3(-.45,-.8,.9)),b=normalize(vec3(.9,.3,.4));
+float d=max(dot(n,a),0.)*.95+max(dot(n,b),0.)*.3+.38+.16*n.z;float s=pow(max(dot(n,normalize(a+e)),0.),40.)*(.18+.4*R);float r=pow(1.-max(dot(n,e),0.),4.)*.12;
+o=vec4(pow(C*d*(1.+.25*R)+s+r,vec3(.4545)),1);}`));
+gl.linkProgram(pr);gl.useProgram(pr);const U=n=>gl.getUniformLocation(pr,n),uV=U('V'),uM=U('M'),uC=U('C'),uE=U('E'),uR=U('R'),uG=U('G'),uf=U('f');
+const buf=(t,d)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};
+const I=local([0,0,0],[0,0,0]);let floor,probe=[],full=[];
+async function load(){const[a,b]=await Promise.all([fetch('/web/robot_arm.json').then(r=>r.json()),fetch('/web/robot_arm.bin').then(r=>r.arrayBuffer())]);M=a;
+ for(const d of M.draws){d.vao=gl.createVertexArray();gl.bindVertexArray(d.vao);buf(gl.ARRAY_BUFFER,new Uint8Array(b,d.verts,d.n*16));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,16,12);buf(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(b,d.index,d.count));
+  let u=d.node,low=false;while(u>=0){if(M.nodes[u].name=='J3_Elbow')low=true;u=M.nodes[u].parent}
+  if(low){const f=new Float32Array(b,d.verts,d.n*4),p=[],all=[];for(let i=0;i<d.n;i++)all.push([f[i*4],f[i*4+1],f[i*4+2]]);
+   // corner points of each part group in 26 directions, plus a spread of the rest
+   const keep=new Set;for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){let b=-9,j=0;all.forEach((v,i)=>{const q=v[0]*x+v[1]*y+v[2]*z;if(q>b){b=q;j=i}});keep.add(j)}for(let i=0;i<d.n;i+=Math.max(1,Math.floor(d.n/250)))keep.add(i);
+   for(const i of keep)p.push(all[i]);probe.push([d.node,p]);full.push([d.node,all])}}
+ for(const c of M.cords){c.vao=gl.createVertexArray();gl.bindVertexArray(c.vao);c.b=buf(gl.ARRAY_BUFFER,new Float32Array(b,c.shapes,c.verts*3*(M.steps+1)));gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(2);buf(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(b,c.index,c.count))}
+ floor=gl.createVertexArray();gl.bindVertexArray(floor);buf(gl.ARRAY_BUFFER,new Float32Array([-3,-3,0,3,-3,0,-3,3,0,3,3,0]));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+ requestAnimationFrame(frame)}
+let cam={az:-54,el:15,d:1.75};
+function view(){const c=$('c'),r=c.getBoundingClientRect(),p=Math.min(devicePixelRatio,2);const w=Math.round(r.width*p),h=Math.round(r.height*p);if(c.width!=w||c.height!=h){c.width=w;c.height=h}
+ const a=cam.az*D,e=cam.el*D,t=[.14,0,.33],z=[Math.cos(e)*Math.cos(a),Math.cos(e)*Math.sin(a),Math.sin(e)],E=t.map((v,i)=>v+z[i]*cam.d),x=[-Math.sin(a),Math.cos(a),0],y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]],dt=(u)=>-(u[0]*E[0]+u[1]*E[1]+u[2]*E[2]);
+ const V=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,dt(x),dt(y),dt(z),1]),f=Math.max(2.9,2.9*h/w*1.1),n=.05,F=12;
+ return[mul(new Float32Array([f*h/w,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0]),V),E,w,h]}
+// Fixed parts, sizes in metres from the model: floor, foot with bolt heads, drum, then the stand and its motor, which turn with the base.
+// g = safety gap. Returns [lowest point, what is touched or ''].
+const GAP=.006;
+function hits(w,g=0,set=probe){let low=1,what='';const t=w[1],c=t[0],s=t[1];for(const[n,ps]of set){const m=w[n];for(const[x,y,z]of ps){const X=m[0]*x+m[4]*y+m[8]*z+m[12],Y=m[1]*x+m[5]*y+m[9]*z+m[13],Z=m[2]*x+m[6]*y+m[10]*z+m[14];if(Z<low)low=Z;if(what||Z>.342+g)continue;
+ if(Z<g){what='floor';continue}const r=X*X+Y*Y;if(r>.0225)continue;const R=v=>(v+g)*(v+g);
+ if(Z<.02+g&&r<R(.134)||Z<.154+g&&r<R(.095)||Z<.182+g&&r<R(.065))what='base';else{const u=Math.abs(c*X+s*Y),v=c*Y-s*X;if(u<.052+g&&(Math.abs(v)<.041+g||Z>.238-g&&v>0&&v<.092+g))what='stand'}}}return[low,what]}
+const KEYS=['j1','j2','j3','j4','j5','f0','f1','f2','f3','f4'],fing=k=>k[0]=='f';
+// the index finger can curl past the pinch only when the thumb is out of its way (checked with the solid parts)
+function clear(q,to){const n={...to};if(n.f1>.6&&q.f0>.401)n.f1=.6;if(n.f0>.4&&(q.f1>.601||to.f1>.6))n.f0=.4;return n}
+// one move towards the goal; if it would touch something, try smaller moves, then each joint alone; otherwise stay
+function step(q,to,dt){to=clear(q,to);const full={};let far=0;for(const k of KEYS){const v=(fing(k)?2.6:140)*dt,d=Math.max(-v,Math.min(v,to[k]-q[k]));full[k]=d;far=Math.max(far,Math.abs(d))}
+ if(far<1e-9)return[q,''];let why='';
+ const go=(f,ks)=>{const n={...q};for(const k of ks)n[k]+=full[k]*f;const h=hits(pose(n),GAP)[1];if(h){why=h;return null}return n};
+ for(const f of[1,.5,.25,.1]){const n=go(f,KEYS);if(n)return[n,'']}
+ let n=null;for(const k of KEYS)if(Math.abs(full[k])>1e-9){const keep=q;for(const f of[1,.25]){const t=go(f,[k]);if(t){q=n=t;break}}if(!n)q=keep}
+ return n?[n,'']:[q,why]}
+function draw(){W=pose(cur);const[V,E,w,h]=view();gl.viewport(0,0,w,h);gl.clearColor(.90,.91,.93,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.uniformMatrix4fv(uV,false,V);gl.uniform3fv(uE,E);gl.uniform1f(uf,0);
+ gl.uniform1f(uG,1);gl.uniformMatrix4fv(uM,false,I);gl.bindVertexArray(floor);gl.vertexAttrib3f(1,0,0,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.uniform1f(uG,0);
+ for(const d of M.draws){if(d.cover&&!covers)continue;gl.uniformMatrix4fv(uM,false,W[d.node]);gl.uniform3fv(uC,d.color);gl.uniform1f(uR,d.metal);gl.bindVertexArray(d.vao);gl.drawElements(gl.TRIANGLES,d.count,gl.UNSIGNED_INT,0)}
+ gl.vertexAttrib3f(1,0,0,0);
+ for(const c of M.cords){const g=cur['f'+c.finger]*M.steps,i=Math.min(M.steps-1,Math.floor(g));gl.uniform1f(uf,g-i);gl.bindVertexArray(c.vao);gl.bindBuffer(gl.ARRAY_BUFFER,c.b);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,i*c.verts*12);gl.vertexAttribPointer(2,3,gl.FLOAT,false,0,(i+1)*c.verts*12);gl.uniformMatrix4fv(uM,false,W[c.node]);gl.uniform3fv(uC,c.color);gl.uniform1f(uR,c.metal);gl.drawElements(gl.TRIANGLES,c.count,gl.UNSIGNED_SHORT,0)}}
+// wrist x, y, z, grip, seconds
+const HV=[[330,-130,520,0,0],[330,-130,425,0,1.4],[330,-130,425,1,1.2],[330,-130,560,1,1.2],[330,200,560,1,2],[330,200,425,1,1.3],[330,200,425,0,1.1],[330,200,560,0,1.2],[330,-130,520,0,2]];const LEN=HV.reduce((a,p)=>a+p[4],0);
+export function demoAt(s){s%=LEN;for(let i=1;i<HV.length;i++){if(s<=HV[i][4]){const f=s/HV[i][4],e=f*f*(3-2*f),p=HV[i-1].map((v,k)=>v+(HV[i][k]-v)*e);return{...ik(p[0],p[1],p[2]),...gripAll(p[3])}}s-=HV[i][4]}}
+let last=0,shown=0,route=[],held='',drag=false;
+const lift=()=>{const a={...cur,j2:Math.min(cur.j2,0),j3:Math.min(cur.j3,-10),j5:Math.max(cur.j5,60)};return[a,{...HOME,j1:cur.j1,j2:-10,j3:10,j5:20}]};
+const near=(a,b)=>KEYS.every(k=>Math.abs(a[k]-b[k])<.01);
+function advance(q,dt){if(route.length&&near(q,route[0]))route.shift();const to=route[0]||goal;const[n,why]=step(q,to,dt);if(why){if(!route.length)goal={...n};else route.shift()}return[n,why]}
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(t0){if(route.length)t0=t;goal=demoAt((t-t0)/1000)}
+ const[nx,why]=advance(cur,dt);cur=nx;if(why)held=why;draw();
+ if(t-shown>100){shown=t;const p=fk(cur),[low]=hits(W);$('info').textContent=`Wrist at x ${p[0].toFixed(0)}, y ${p[1].toFixed(0)}, z ${p[2].toFixed(0)} mm. Lowest point of the hand ${(low*1000).toFixed(0)} mm above the floor.`;$('warn').textContent=msg||(held?`Stopped just before touching the ${held}.`:'');if(!drag)sync()}
+ requestAnimationFrame(frame)}
+let msg='';
+function sync(){const p=fk(goal),v={...goal,grip:Math.max(0,Math.min(1,(goal.f1+goal.f2+goal.f3+goal.f4-.6)/1.8)),x:p[0],y:p[1],z:p[2]};for(const k in LIM){S[k].value=v[k];S[k].nextSibling.value=k=='grip'||fing(k)?Math.round((k=='f0'?(v[k]-.15)/.45:v[k])*100)+'%':Math.round(v[k])+(k[0]=='j'?'°':'')}}
+function stop(){t0=0;$('demo').textContent='Start demo'}
+for(const k in LIM){const[a,b,n]=LIM[k],l=document.createElement('label');l.innerHTML=`<span>${n}</span><input type=range min=${a} max=${b} step=${k=='grip'||fing(k)?.01:1}><output></output>`;$('s').append(l);S[k]=l.children[1];
+ S[k].onpointerdown=()=>drag=true;S[k].oninput=()=>{stop();if(eye.on())eye.stop();msg=held='';route=[];if('xyz'.includes(k)){const q=ik(+S.x.value,+S.y.value,+S.z.value);if(!q){msg='The wrist cannot reach that point.';S[k].nextSibling.value=S[k].value;return}goal={...goal,...q}}else if(k=='grip')goal={...goal,...gripAll(+S.grip.value)};else goal={...goal,[k]:+S[k].value};sync()}}
+window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointercancel',()=>drag=false);
+// what the camera sees (gestures.py) -> joint goals
+const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'new',onStart:()=>{stop();cam.d=Math.max(cam.d,2.2);msg=held='';route=lift()},onTarget:d=>{const g=fromCamera(d,goal);if(g){held='';goal=g}}});
+function fromCamera(d,was){const h=d.hand,a=d.arm;let g={...was};if(h)h.bends.forEach((v,i)=>g['f'+i]=lim(v,...LIM['f'+i]));
+ const roll=h?Math.sign(h.tilt)*Math.max(0,Math.abs(h.tilt)-8):0;
+ if(d.mode=='palm'){if(!h)return null;const s=lim((h.u-.5)/.32,-1,1)*65*D,z=385+200*lim((.78-h.v)/.5,0,1);let r=lim(380+260*Math.log(h.near),300,560),q=null;
+  for(let i=0;i<40&&!q;i++){q=ik(r*Math.cos(s),r*Math.sin(s),z);r+=Math.sign(380-r)*Math.min(8,Math.abs(380-r))}if(!q)return null;return{...g,...q,j4:lim(roll,-80,80)}}
+ if(!a)return null;const w=a.right?1:-1;g.j1=w*lim((a.out*w-.4)/.55,-1,1)*70;g.j2=lim(35-(a.lift-20)*.75,-35,35);g.j3=lim(90-a.elbow,LIM.j3[0],LIM.j3[1]);
+ for(let i=0;i<60&&fk(g)[2]<392;i++){if(g.j2>-20)g.j2-=2;else g.j3-=2}
+ g.j5=lim(g.j2+g.j3,0,110);g.j4=lim(roll,-80,80);return g}window.fromCamera=fromCamera;window.look=()=>({goal:{...goal},cur:{...cur}});
+$('demo').onclick=()=>{if(eye.on())eye.stop();msg=held='';route=[];if(t0)stop();else{route=[...lift(),{...demoAt(0)}];t0=performance.now();$('demo').textContent='Stop demo'}};$('home').onclick=()=>{if(eye.on())eye.stop();stop();msg=held='';route=lift();goal={...HOME};sync()};$('cov').onclick=()=>{covers=!covers;$('cov').textContent=covers?'Covers off':'Covers on'};
+let dr=null;$('c').onpointerdown=e=>{dr=[e.clientX,e.clientY];$('c').setPointerCapture(e.pointerId)};$('c').onpointermove=e=>{if(!dr)return;cam.az-=(e.clientX-dr[0])*.4;cam.el=Math.max(-5,Math.min(88,cam.el+(e.clientY-dr[1])*.4));dr=[e.clientX,e.clientY]};$('c').onpointerup=()=>dr=null;$('c').onwheel=e=>{e.preventDefault();cam.d=Math.max(.5,Math.min(5,cam.d*Math.exp(e.deltaY*.001)))};
+// self test, used to check the page against Blender
+window.selfTest=()=>{let worst=0,turn=0;for(const c of M.check){const q={j1:0,j2:0,j3:0,j4:0,j5:0};c.fingers.forEach((v,i)=>q['f'+i]=v);for(const k in c.set)q[k.replace('_deg','')]=c.set[k];const w=pose(q);for(const n in c.at){const m=w[M.nodes.findIndex(o=>o.name==n)];for(let r=0;r<3;r++)for(let k=0;k<4;k++){const e=Math.abs(m[k*4+r]-c.at[n][r*4+k]);if(k==3)worst=Math.max(worst,e*1000);else turn=Math.max(turn,e/D)}}}
+ let ikWorst=0,n=0,out=0;for(let x=-600;x<=600;x+=40)for(let y=-600;y<=600;y+=40)for(let z=250;z<=850;z+=40){const q=ik(x,y,z);if(!q){out++;continue}n++;const p=fk(q);ikWorst=Math.max(ikWorst,Math.hypot(p[0]-x,p[1]-y,p[2]-z))}
+ let low=1,bad=0,jump=0,prev=null;for(let s=0;s<LEN;s+=.05){const q=demoAt(s);if(!q||q.j1===undefined){bad++;continue}const[l,b]=hits(pose(q),0,full);low=Math.min(low,l);if(b)bad++;if(prev)jump=Math.max(jump,...['j1','j2','j3','j5'].map(k=>Math.abs(q[k]-prev[k])));prev=q}
+ return{blenderDiff_mm:worst,blenderTurn_deg:turn,ikError_mm:ikWorst,ikReachable:n,ikOutside:out,demoLowest_mm:low*1000,demoBad:bad,demoMaxSpeed_deg_s:jump/.05}};
+// random slider moves from everywhere: the arm must never touch, and Home must always work afterwards
+window.stressTest=(runs=60,seed=1)=>{const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,save=[cur,goal,route];let q={...HOME},touched=0,frames=0,stops=0,stuck=[],low=1;
+ const look=()=>{const[l,b]=hits(pose(q),0,full);low=Math.min(low,l);if(b)touched++};
+ for(let i=0;i<runs;i++){route=[];goal={};for(const k of KEYS){const[a,b]=LIM[k];goal[k]=a+(b-a)*rnd()}
+  for(let n=0;n<300&&!near(q,goal);n++){const[t,w]=advance(q,.03);q=t;frames++;if(w){stops++;look();break}if(n%8==0)look()}
+  look();const at=q;cur=q;route=lift();goal={...HOME};let n=0;for(;n<600&&(route.length||!near(q,HOME));n++){q=advance(q,.03)[0];if(n%8==0)look()}look();if(!near(q,HOME)){stuck.push(at);q={...HOME}}}
+ [cur,goal,route]=save;return{runs,frames,stops,touched,lowest_mm:low*1000,homeFailed:stuck.length,stuck:stuck.slice(0,3)}};
+window.setCam=o=>Object.assign(cam,o);window.setGoal=o=>{stop();msg=held='';route=[];goal={...goal,...o}};
+load().catch(e=>$('info').textContent='Could not load the model: '+e.message);
+</script></html>
