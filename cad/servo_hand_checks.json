@@ -1,0 +1,135 @@
+[
+ {
+  "check": "1",
+  "what": "Shoulder to elbow",
+  "expected": "300 mm",
+  "measured": "300.0000",
+  "result": "PASS"
+ },
+ {
+  "check": "1",
+  "what": "Elbow to tool axis",
+  "expected": "200 mm",
+  "measured": "200.0000",
+  "result": "PASS"
+ },
+ {
+  "check": "2",
+  "what": "Reach at elbow 0 deg",
+  "expected": "500.0 mm",
+  "measured": "500.00",
+  "result": "PASS"
+ },
+ {
+  "check": "2",
+  "what": "Reach at elbow 90 deg",
+  "expected": "360.56 mm",
+  "measured": "360.56",
+  "result": "PASS"
+ },
+ {
+  "check": "2",
+  "what": "Reach at elbow 150 deg",
+  "expected": "161.48 mm",
+  "measured": "161.48",
+  "result": "PASS"
+ },
+ {
+  "check": "3",
+  "what": "Tool position at 30, 60 deg",
+  "expected": "259.81, 350.00",
+  "measured": "259.81, 350.00",
+  "result": "PASS"
+ },
+ {
+  "check": "4",
+  "what": "Finger parts in Blender against the linkage maths, 5 poses",
+  "expected": "0 mm",
+  "measured": "0.000",
+  "result": "PASS"
+ },
+ {
+  "check": "5",
+  "what": "Thumb to index gap at grip 1",
+  "expected": "0 to 1 mm",
+  "measured": "0.09",
+  "result": "PASS"
+ },
+ {
+  "check": "5",
+  "what": "Contact point from the tool axis",
+  "expected": "up to 1 mm",
+  "measured": "0.22, at Z 203.3",
+  "result": "PASS"
+ },
+ {
+  "check": "6",
+  "what": "Lowest fingertip, straight",
+  "expected": "Z 60",
+  "measured": "Z 60.00",
+  "result": "PASS"
+ },
+ {
+  "check": "6",
+  "what": "Lowest fingertip, straight low",
+  "expected": "Z 20",
+  "measured": "Z 20.00",
+  "result": "PASS"
+ },
+ {
+  "check": "7",
+  "what": "Overlaps between all 256 parts, open hand",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "8",
+  "what": "Every part is a closed solid",
+  "expected": "0 open",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "8",
+  "what": "Hand base still one piece after my cuts",
+  "expected": "1",
+  "measured": "1",
+  "result": "PASS"
+ },
+ {
+  "check": "9",
+  "what": "Screws that reach their hole, 144",
+  "expected": "all",
+  "measured": "144 ",
+  "result": "PASS"
+ },
+ {
+  "check": "9",
+  "what": "Rows in the retention table with an empty cell",
+  "expected": "0",
+  "measured": "0",
+  "result": "PASS"
+ },
+ {
+  "check": "10",
+  "what": "Hand parts passing through each other, 11 grip steps and straight",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "11",
+  "what": "Collisions of hand and shaft with the arm, 22 poses",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "11",
+  "what": "Closest the hand comes to the column",
+  "expected": "over 5 mm",
+  "measured": "38.9 mm",
+  "result": "PASS"
+ }
+]

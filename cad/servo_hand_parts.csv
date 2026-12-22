@@ -1,0 +1,12 @@
+part,size (mm),quantity,purpose,source
+Hand bracket,"44 wide, 12 thick, about 92 mm offset",1,Clamps the hand to the 16 mm shaft,"added, stl_servo/Hand_Bracket.stl"
+Wrist post,"44 OD, 24 bore",1,Joins bracket and wrist,"added, stl_servo/Wrist_Post.stl"
+Cap screw,M4 x 18,2,Clamp the bracket on the shaft,added
+Button screw,M4 x 25,4,Bracket to wrist post,added
+Button screw,M3 x 30,4,"Hand to wrist post, from inside the wrist",added
+Plain pin,3 x 11.5,5,Short bar to finger bone 1,"added, missing in the file"
+SG90 micro servo,9 g,5,One per finger and thumb,in the GrabCAD file
+Pivot screw,M3,30,"Finger joints, 6 per finger",in the GrabCAD file
+Button screw,M2 x 7,10,Servo to hand,"added, missing in the file"
+Cap screw,M1.5 x 6,5,Horn to servo,"added, missing in the file"
+Button screw,M3 x 10,4,Cover to hand,"added, missing in the file"
