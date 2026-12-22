@@ -12,7 +12,7 @@ import sys
 
 import pygame
 
-from kinematics import ik
+from kinematics.kinematics import ik   # Member 2's module lives in the kinematics folder
 from sim import ArmSim, px_to_world
 
 MODES = ("mouse", "camera")
