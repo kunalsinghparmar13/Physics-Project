@@ -1,0 +1,124 @@
+Part,Standard size (mm),Quantity,Purpose,Location,Make or buy
+Bearing 6002 (15 x 32 x 9),6002 (15 x 32 x 9),4,Shoulder support; Elbow support,,buy
+Bearing LM16UU (16 x 28 x 37),LM16UU (16 x 28 x 37),1,Guides the vertical shaft,,buy
+Bearing LM8UU (8 x 15 x 24),LM8UU (8 x 15 x 24),1,Slides on the guide rod,,buy
+Button head screw ISO 7380,M3 x 22,4,Cap and collar to link 2,Arm,buy
+Link 1,"300 centres, 70 x 30",1,Upper arm,Arm,make
+Link 2,"200 centres, 56 x 25",1,Forearm link,Arm,make
+"Return cord, blue, elastic",0.8 dia x about 150 long,6,Opens the hand when the motor releases,Back of the fingers,buy
+Base Plate,200 x 200 x 15,1,"Carries the robot, bolts to the table",Base,make
+Button head screw ISO 7380,M4 x 6,2,Cover to column,Base,buy
+Button head screw ISO 7380,M8 x 16,4,Base to table,Base,buy
+Column,90 OD x 82 ID x 405,1,"Holds the shoulder at height, houses the motor",Base,make
+Washer M8,8.4 x 16 x 1.6,4,,Base,buy
+Button head screw ISO 7380,M5 x 18,10,Column to base; Gearbox to plate,Base; Column,buy
+Access Cover,2 thick,1,Reach the motor and wires,Column,make
+Button head screw ISO 7380,M5 x 14,4,Motor plate to column,Column,buy
+Cap head screw ISO 4762,M4 x 14,2,Grips the shaft,Column,buy
+Cap head screw ISO 4762,M5 x 12,4,Motor to gearbox,Column,buy
+J1 Coupling,"14 to 15, 32 OD x 44",1,Joins gearbox to shaft,Column,buy
+J1 Gearbox,NEMA 23 planetary,1,"Slows the motor, adds torque",Column,buy
+J1 Motor Plate,81.8 x 8,1,Mounts the shoulder gearbox,Column,make
+Stepper motor,NEMA 23 x 56,1,Turns the shoulder,Column,buy
+Button head screw ISO 7380,M6 x 16,1,Elbow shaft to link 1,Elbow,buy
+Cap head screw ISO 4762,M3 x 8,2,Grips the shaft,Elbow,buy
+Circlip DIN 472,32 x 1.2,1,Holds the outer rings in link 2,Elbow,buy
+Dowel pin,6 x 34,1,"Mechanical limit, theta2",Elbow,buy
+Elbow Shaft,15 x 79.5,1,Link 2 turns on it,Elbow,make
+J2 Coupling,"8 to 15, 26 OD x 30.5",1,Joins gearbox to elbow shaft,Elbow,buy
+J2 Gearbox,NEMA 17 planetary,1,"Slows the motor, adds torque",Elbow,buy
+J2 Motor Plate,44 x 44 x 5,1,Mounts the elbow gearbox,Elbow,make
+J2 Spacer Lower,20 x 15 x 7,1,"Lifts link 2, touches the inner ring only",Elbow,make
+J2 Spacer Middle,20 x 15 x 4,1,Keeps the two bearings apart,Elbow,make
+Standoff M3,7 x 40,4,Spaces the elbow motor,Elbow,buy
+Stepper motor,NEMA 17 x 40,1,Turns the elbow,Elbow,buy
+Button head screw ISO 7380,M3 x 12,12,Plate to standoff; Face plate to standoff; Nut to bridge,Elbow; Vertical axis,buy
+Button head screw ISO 7380,M3 x 30,8,Standoff to link 2,Elbow; Vertical axis,buy
+Fingernails,0.8 thick,5,Realistic outer surface,Fingertips,make
+Board Bracket,26 x 60 x 2,1,Carries the control board,Forearm,make
+Button head screw ISO 7380,M1.6 x 3,12,Motor to clamp,Forearm,buy
+Button head screw ISO 7380,M3 x 14,6,Plate to pillar; Plate to neck,Forearm,buy
+Button head screw ISO 7380,M3 x 18,4,Plate to pillar,Forearm,buy
+Cable Guide,42 x 52 x 5,1,Lines the cords up with the wrist,Forearm,make
+Cap head screw ISO 4762,M3 x 16,2,Motor clamp to shelf,Forearm,buy
+Cap head screw ISO 4762,M3 x 22,4,Wrist to neck,Forearm,buy
+Cap head screw ISO 4762,M3 x 25,5,Motor clamp and plate to neck; Palm to wrist adapter,Forearm,buy
+Chips (on board),,1,Part of the board,Forearm,buy
+Control Board,26 x 42,1,Drives the six motors,Forearm,buy
+Cord eyelet,4 x 1.6 x 5.8,6,Smooth cord hole,Forearm,buy
+Forearm Bracket,"split collar, 40 wide",1,Clamps the forearm to the shaft,Forearm,make
+Forearm Lower Plate,76 x 4,1,Carries three motors,Forearm,make
+Forearm Shelf,76 x 3,1,Carries three motors,Forearm,make
+Forearm Top Plate,76 x 8,1,Carries the forearm frame,Forearm,make
+Gear motor,N20 (12 x 10 x 24),6,Winds one tendon,Forearm,buy
+Grub screw ISO 4026,M2 x 2,6,Clamps spool to motor shaft,Forearm,buy
+Grub screw ISO 4026,M3 x 5,2,Locks guide to neck pillars,Forearm,buy
+Motor Clamp Lower,10.5 x 57 x 12.6,1,Holds three motors,Forearm,make
+Motor Clamp Upper,10.5 x 57 x 12.6,1,Holds three motors,Forearm,make
+Standoff M2,4 x 5,4,Spaces the board,Forearm,buy
+Standoff M3,7 x 24,4,Spaces the plates,Forearm,buy
+Standoff M3,7 x 28,4,Joins forearm and wrist,Forearm,buy
+Standoff M3,7 x 63,4,Spaces the plates,Forearm,buy
+Tendon spool,"12 dia, 15 flange",6,Winds the cord,Forearm,make
+Threaded rod M3,M3 x 20,4,Joins pillars through the shelf,Forearm,buy
+Wrist Adapter,34 x 52 x 20,1,"Joins forearm and palm, tendon holes inside",Forearm,make
+"Flexor cord, red, low stretch",0.8 dia x about 400 long,6,Bends the fingers and turns the thumb,Forearm to fingertips,buy
+Button head screw ISO 7380,M2 x 8,8,Board to bracket; Pulley axle,Forearm; Palm,buy
+Silicone skin,1.8 thick,1,Realistic outer surface,Hand and forearm,make
+Finger bone Index 1,36 long,1,Finger segment,Index,make
+Finger bone Index 2,23 long,1,Finger segment,Index,make
+Finger bone Index 3,19 long,1,Finger segment,Index,make
+Button head screw ISO 7380,M2 x 3,14,Flexor cord end; Return cord end,Index; Palm; Middle; Ring; and 2 more,buy
+E-clip DIN 6799,2.3,15,Stops the pin sliding out,Index_1; Index_2; Index_3; Middle_1; and 11 more,buy
+Hinge pin with head,3 x 11.3,10,Finger joint axis,Index_1; Index_2; Middle_1; Middle_2; and 6 more,make
+Bearing 683ZZ (3 x 7 x 3),683ZZ (3 x 7 x 3),22,Finger joint bearing; Thumb rotation bearing,Index_1; Index_2; Middle_1; Middle_2; and 7 more,buy
+Bronze bushing,3 x 5 x 2,10,Finger joint bearing,Index_3; Middle_3; Ring_3; Little_2; and 1 more,buy
+Hinge pin with head,3 x 8.8,5,Finger joint axis,Index_3; Middle_3; Ring_3; Little_2; and 1 more,make
+Finger bone Little 1,29 long,1,Finger segment,Little,make
+Finger bone Little 2,18 long,1,Finger segment,Little,make
+Finger bone Little 3,17 long,1,Finger segment,Little,make
+Finger bone Middle 1,40 long,1,Finger segment,Middle,make
+Finger bone Middle 2,25 long,1,Finger segment,Middle,make
+Finger bone Middle 3,20 long,1,Finger segment,Middle,make
+Button head screw ISO 7380,M2 x 4,1,Thumb return spring cord end,Palm,buy
+"Guide pulley, bronze",7.2 x 2.8,4,Turns the flexor cord toward the finger,Palm,make
+Palm Frame,84 x 28 x 85 envelope,1,"Palm and knuckles, like metacarpal bones",Palm,make
+Finger bone Ring 1,37 long,1,Finger segment,Ring,make
+Finger bone Ring 2,24 long,1,Finger segment,Ring,make
+Finger bone Ring 3,19 long,1,Finger segment,Ring,make
+Bearing Housing,81.8 OD x 56,1,Holds both shoulder bearings in line,Shoulder,make
+Button head screw ISO 7380,M4 x 14,4,Housing to column,Shoulder,buy
+Button head screw ISO 7380,M6 x 18,1,Link 1 to shoulder shaft,Shoulder,buy
+Dowel pin,6 x 26,1,"Mechanical limit, theta1",Shoulder,buy
+J1 Retaining Ring,56 x 27 x 3.5,1,Holds the upper bearing outer ring,Shoulder,make
+J1 Spacer,20 x 15 x 5,1,"Lifts link 1, touches the inner ring only",Shoulder,make
+J1 Stop Block,8 thick,1,"Mechanical limit, theta1",Shoulder,make
+Shoulder Shaft,16 stepped to 15 x 118.5,1,Carries link 1,Shoulder,make
+Button head screw ISO 7380,M3 x 10,12,Ring to housing; Gearbox to plate; Motor to gearbox,Shoulder; Elbow,buy
+End washer,28 x 6.4 x 3,2,Clamps link 1 down; Clamps the shaft to link 1,Shoulder; Elbow,make
+Parallel key,5 x 5 x 24,2,Locks link 1 to the shoulder shaft; Locks the elbow shaft to link 1,Shoulder; Elbow,buy
+Circlip DIN 471,15 x 1,4,Stops the shaft lifting out; Holds the inner rings on the shaft; Locks LM8UU in the bridge,Shoulder; Elbow; Vertical axis,buy
+Button head screw ISO 7380,M4 x 18,7,Stop block to column; Rod to link 2; Bracket to top plate,Shoulder; Vertical axis; Forearm,buy
+Cord crimp,1.5 x 2,1,Return cord end,Thumb,buy
+Finger bone Thumb 1,40 long,1,Finger segment,Thumb,make
+Finger bone Thumb 2,30 long,1,Finger segment,Thumb,make
+Finger bone Thumb 3,25 long,1,Finger segment,Thumb,make
+Grub screw ISO 4026,M2 x 5,1,Locks the pin in the thumb block,Thumb,buy
+Hinge pin with head,3 x 16.9,1,Thumb rotation axis,Thumb,make
+Thumb turn block with pulley,14.8 dia,1,Turns the thumb toward the fingers,Thumb,make
+Bridge Plate,"60 centres, 40 x 12",1,Links the nut to the shaft,Vertical axis,make
+Button head screw ISO 7380,M4 x 12,1,Rod end stop,Vertical axis,buy
+End washer,14 x 4.4 x 2,1,Bridge cannot leave the rod,Vertical axis,buy
+Grub screw ISO 4026,M3 x 3,1,Locks the collar,Vertical axis,buy
+Lead Screw,T8 x 85,1,Turns motor rotation into lift,Vertical axis,buy
+Quill Shaft,"16 x 210, hardened",1,Carries the forearm up and down,Vertical axis,make
+Shaft collar,8 x 14 x 6,1,Nut cannot run off the top,Vertical axis,buy
+Standoff M3,5.6 x 34,4,Carries the face plate,Vertical axis,buy
+Stepper motor with T8 screw shaft,NEMA 17 x 34,1,Moves the arm up and down,Vertical axis,buy
+T8 Nut,"T8, 22 flange",1,Rides on the lead screw,Vertical axis,buy
+Z Cap Plate,50 x 18 x 3,1,Keeps the linear bearing in,Vertical axis,make
+Z Collar,"38 OD, 50 flange",1,Holds the linear bearing,Vertical axis,make
+Z Face Plate,44 x 56 x 4,1,Bolts the motor to link 2,Vertical axis,make
+Z Guide Rod,"8 x 132, hardened",1,Stops the shaft turning,Vertical axis,make
+Button head screw ISO 7380,M3 x 8,6,Motor to face plate; Bracket to top plate,Vertical axis; Forearm,buy
+Cap head screw ISO 4762,M4 x 18,3,Grips the shaft top; Grips the shaft,Vertical axis; Forearm,buy

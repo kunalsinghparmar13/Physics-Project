@@ -1,0 +1,219 @@
+[
+ {
+  "check": 1,
+  "what": "Shoulder axis to elbow axis",
+  "expected": "300.00 mm",
+  "measured": "300.0000",
+  "result": "PASS"
+ },
+ {
+  "check": 1,
+  "what": "Elbow axis to tool axis",
+  "expected": "200.00 mm",
+  "measured": "200.0000",
+  "result": "PASS"
+ },
+ {
+  "check": 2,
+  "what": "Reach at theta2 = 0",
+  "expected": "500.00 mm",
+  "measured": "500.00",
+  "result": "PASS"
+ },
+ {
+  "check": 2,
+  "what": "Reach at theta2 = 90",
+  "expected": "360.56 mm",
+  "measured": "360.56",
+  "result": "PASS"
+ },
+ {
+  "check": 2,
+  "what": "Reach at theta2 = 150",
+  "expected": "161.48 mm",
+  "measured": "161.48",
+  "result": "PASS"
+ },
+ {
+  "check": 2,
+  "what": "Reach at theta2 = 180 (theoretical, not posed)",
+  "expected": "100.00 mm",
+  "measured": "100.00",
+  "result": "PASS"
+ },
+ {
+  "check": 3,
+  "what": "TCP at theta1 = 30, theta2 = 60",
+  "expected": "259.81, 350.00",
+  "measured": "259.81, 350.00",
+  "result": "PASS"
+ },
+ {
+  "check": "4b",
+  "what": "Index segment lengths, last one to the skin tip",
+  "expected": "36 / 23 / 19",
+  "measured": "36.00 / 23.00 / 19.18",
+  "result": "PASS"
+ },
+ {
+  "check": "4b",
+  "what": "Middle segment lengths, last one to the skin tip",
+  "expected": "40 / 25 / 20",
+  "measured": "40.00 / 25.00 / 20.12",
+  "result": "PASS"
+ },
+ {
+  "check": "4b",
+  "what": "Ring segment lengths, last one to the skin tip",
+  "expected": "37 / 24 / 19",
+  "measured": "37.00 / 24.00 / 19.18",
+  "result": "PASS"
+ },
+ {
+  "check": "4b",
+  "what": "Little segment lengths, last one to the skin tip",
+  "expected": "29 / 18 / 17",
+  "measured": "29.00 / 18.00 / 17.31",
+  "result": "PASS"
+ },
+ {
+  "check": "4b",
+  "what": "Thumb segment lengths, last one to the skin tip",
+  "expected": "40 / 30 / 25",
+  "measured": "40.00 / 30.00 / 25.51",
+  "result": "PASS"
+ },
+ {
+  "check": 8,
+  "what": "Lowest fingertip, straight fingers, z = -40",
+  "expected": "Z 20.0 (+/- 0.5)",
+  "measured": "19.88",
+  "result": "PASS"
+ },
+ {
+  "check": "5a",
+  "what": "Pinch gap between thumb and index skin",
+  "expected": "0 to 1 mm",
+  "measured": "0.39",
+  "result": "PASS"
+ },
+ {
+  "check": "5b",
+  "what": "Pinch point from the tool axis",
+  "expected": "within 1 mm",
+  "measured": "0.00",
+  "result": "PASS"
+ },
+ {
+  "check": "5c",
+  "what": "Pinch point height against TCP",
+  "expected": "within 1 mm",
+  "measured": "0.01",
+  "result": "PASS"
+ },
+ {
+  "check": "5d",
+  "what": "Furthest skin from the tool axis, 11 grip steps",
+  "expected": "up to 110 mm",
+  "measured": "104.33",
+  "result": "PASS"
+ },
+ {
+  "check": "7a",
+  "what": "Skeleton showing through the skin, 11 grip steps",
+  "expected": "0 mm",
+  "measured": "0.00 ",
+  "result": "PASS"
+ },
+ {
+  "check": "7b",
+  "what": "Closest fingertip skins, 11 grip steps",
+  "expected": "0 mm or more",
+  "measured": "0.39 (Index and Thumb, grip 1.0)",
+  "result": "PASS"
+ },
+ {
+  "check": "6a",
+  "what": "Overlaps between all 348 solids, open hand",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "5e",
+  "what": "153 screws reach a threaded hole in the named part",
+  "expected": "0 missing",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "5f",
+  "what": "Every motor, bracket, cover and plate has its own screws",
+  "expected": "0 without",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": 4,
+  "what": "Retention table: 55 rows cover 69 pins, shafts, bearings, pulleys, spools",
+  "expected": "no gaps",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "9a",
+  "what": "Meshes closed, normals outward",
+  "expected": "all",
+  "measured": "0 open ",
+  "result": "PASS"
+ },
+ {
+  "check": "9c",
+  "what": "Every part is one connected piece",
+  "expected": "0 loose",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "9b",
+  "what": "Scale applied",
+  "expected": "all 1.0",
+  "measured": "0 not",
+  "result": "PASS"
+ },
+ {
+  "check": "6b",
+  "what": "Collisions in 20 arm and hand poses",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "6c",
+  "what": "Collisions at theta1 = -90 and 180",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "7c",
+  "what": "Skeleton collisions, 11 grip steps",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "7d",
+  "what": "Cords cutting into a part by more than 0.15 mm, 5 grip steps",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "7e",
+  "what": "Cord centre to guide hole centre, all guides, 21 grip steps",
+  "expected": "up to 0.55 mm",
+  "measured": "0.00",
+  "result": "PASS"
+ }
+]
