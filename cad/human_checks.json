@@ -1,0 +1,189 @@
+{
+ "rows": [
+  [
+   1,
+   "Shoulder to elbow",
+   "300.00 \u00b1 0.01 mm",
+   "300.0000",
+   "PASS"
+  ],
+  [
+   1,
+   "Elbow to tool axis",
+   "200.00 \u00b1 0.01 mm",
+   "200.0000",
+   "PASS"
+  ],
+  [
+   2,
+   "Shoulder to TCP, theta2 = 0",
+   "500.00 \u00b1 0.01 mm",
+   "500.0000",
+   "PASS"
+  ],
+  [
+   2,
+   "Shoulder to TCP, theta2 = 90",
+   "360.56 \u00b1 0.01 mm",
+   "360.5551",
+   "PASS"
+  ],
+  [
+   2,
+   "Shoulder to TCP, theta2 = 150",
+   "161.48 \u00b1 0.01 mm",
+   "161.4836",
+   "PASS"
+  ],
+  [
+   3,
+   "Fully folded, theta2 = 180",
+   "100.00 mm",
+   "100.0000",
+   "THEORETICAL"
+  ],
+  [
+   4,
+   "TCP x, theta1 = 30, theta2 = 60",
+   "259.81 \u00b1 0.01 mm",
+   "259.8076",
+   "PASS"
+  ],
+  [
+   4,
+   "TCP y, theta1 = 30, theta2 = 60",
+   "350.00 \u00b1 0.01 mm",
+   "350.0000",
+   "PASS"
+  ],
+  [
+   5,
+   "Index segment lengths",
+   "36 / 23 / 19",
+   "36.000 / 23.000 / 19.000",
+   "PASS"
+  ],
+  [
+   5,
+   "Middle segment lengths",
+   "40 / 25 / 20",
+   "40.000 / 25.000 / 20.000",
+   "PASS"
+  ],
+  [
+   5,
+   "Ring segment lengths",
+   "37 / 24 / 19",
+   "37.000 / 24.000 / 19.000",
+   "PASS"
+  ],
+  [
+   5,
+   "Little segment lengths",
+   "29 / 18 / 17",
+   "29.000 / 18.000 / 17.000",
+   "PASS"
+  ],
+  [
+   5,
+   "Thumb segment lengths",
+   "40 / 30 / 25",
+   "40.000 / 30.000 / 25.000",
+   "PASS"
+  ],
+  [
+   6,
+   "Pinch gap, thumb pad to index pad",
+   "0 to 1 mm, no overlap",
+   "0.536",
+   "PASS"
+  ],
+  [
+   6,
+   "Pinch point from tool axis (X, Y)",
+   "within 1 mm",
+   "0.004",
+   "PASS"
+  ],
+  [
+   6,
+   "Pinch point height from TCP",
+   "within 1 mm",
+   "+0.030",
+   "PASS"
+  ],
+  [
+   6,
+   "Hand reach from tool axis (Thumb_3, grip 0.00)",
+   "up to 110 mm",
+   "108.39",
+   "PASS"
+  ],
+  [
+   6,
+   "Hinge bend range, all joints",
+   "0 to 90 deg",
+   "5 to 62",
+   "PASS"
+  ],
+  [
+   7,
+   "Lowest straight fingertip (Middle), z_mm = -40",
+   "20.00 \u00b1 0.05 mm",
+   "20.0000",
+   "PASS"
+  ],
+  [
+   8,
+   "Finger, thumb, palm crossings, grip 0 to 1 in 10 steps",
+   "0",
+   "0",
+   "PASS"
+  ],
+  [
+   9,
+   "Collisions over 20 arm and hand poses",
+   "0",
+   "0",
+   "PASS"
+  ],
+  [
+   "+",
+   "Closed, outward, unit-scale meshes (124 parts)",
+   "all",
+   "124",
+   "PASS"
+  ],
+  [
+   "S1",
+   "Skin reach from tool axis, 5 grips",
+   "up to 110 mm",
+   "109.93",
+   "PASS"
+  ],
+  [
+   "S2",
+   "Mechanism showing through skin (none, grip any)",
+   "up to 0.5 mm",
+   "0.00",
+   "PASS"
+  ],
+  [
+   "S3",
+   "Slider links working",
+   "all",
+   "all",
+   "PASS"
+  ]
+ ],
+ "notes": {
+  "pinch_point_from_palm": [
+   57.09,
+   -29.986,
+   117.28
+  ],
+  "check8": {},
+  "check9": {},
+  "broken": []
+ }
+}

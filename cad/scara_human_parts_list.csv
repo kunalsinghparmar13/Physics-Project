@@ -1,0 +1,52 @@
+No.,Part,Quantity,Make or buy
+1,Ball bearing 16 x 35 x 11 (6202-16),4,buy
+2,Ball bearing 5 x 8 x 2.5 (MR85),30,buy
+3,E-clip for 5 mm pin,15,buy
+4,Grub screw M5 x 25 (locks pin to link 1),2,buy
+5,Lead screw T8 x 110,1,buy
+6,"Lead screw nut T8, flanged",1,buy
+7,Linear bearing LM16UU,1,buy
+8,"Micro servo 9 g, metal gear",6,buy
+9,Planetary gearbox 36 dia,2,buy
+10,Screw M2 x 8,12,buy
+11,Screw M2.5 x 12 button head,4,buy
+12,Screw M2.5 x 30 button head,4,buy
+13,Screw M3 x 10 button head,8,buy
+14,Screw M3 x 14 button head,6,buy
+15,Screw M4 x 12 button head,4,buy
+16,Screw M4 x 28 button head,2,buy
+17,Screw M6 x 14 button head,2,buy
+18,Screw M6 x 22 cap head,1,buy
+19,Screw M6 x 24 button head,1,buy
+20,Screw M8 button head (to table),4,buy
+21,Shaft coupling 8 to 16,2,buy
+22,"Standoff 7 dia x 31, M3",4,buy
+23,Stepper motor NEMA 11 x 32 (vertical),1,buy
+24,Stepper motor NEMA 17 x 48 (elbow),1,buy
+25,Stepper motor NEMA 17 x 48 (shoulder),1,buy
+26,"Tendon cord 0.8 dia, braided (12 runs)",12,buy
+27,"Thrust washer 50 dia x 5, bronze",1,buy
+28,"Thrust washer 60 dia x 5, bronze",1,buy
+29,Actuator housing,1,make
+30,Base plate 200 x 200 x 15,1,make
+31,Bearing collar 34 dia,1,make
+32,"Column, hollow, 90 dia",1,make
+33,Elbow pin 16 dia x 73,1,make
+34,Finger and thumb segments,15,make
+35,Hardened shaft 16 dia x 170,1,make
+36,Hinge pin 5 dia with head,15,make
+37,"Link 1, 300 centres",1,make
+38,"Link 2, 200 centres",1,make
+39,"Motor plate, elbow",1,make
+40,"Motor plate, shoulder",1,make
+41,Palm,1,make
+42,Pin cap washer 28 dia,1,make
+43,Pin washer 28 dia,1,make
+44,Rubber fingertip pad,5,make
+45,Servo rail,2,make
+46,Shoulder pin 16 dia x 81,1,make
+47,Silicone skin with nails,1,make
+48,Tendon spool,6,make
+49,Thumb turn bracket and pulley,1,make
+50,Wrist plate,1,make
+51,Z carriage,1,make
