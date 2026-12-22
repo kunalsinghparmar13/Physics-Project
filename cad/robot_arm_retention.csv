@@ -1,0 +1,64 @@
+"Pin, shaft or bearing",Supported by,Stopped at end A by,Stopped at end B by
+Turn_Spindle,2x bearing 6008 (40 x 68 x 15),step against bearing 1,circlip behind bearing 2
+Turn_Bearing_1,"inner ring on spindle, outer ring in housing",bolted ring and spindle step,spacers
+Turn_Bearing_2,"inner ring on spindle, outer ring in housing",spacers,lip in the housing and circlip
+Turn_Motor,4 screws to the motor plate,"motor plate, 6 screws",gearbox bearings inside the motor
+Shoulder_Shaft,2x bearing 6002 (15 x 32 x 9),"circlip and shaft step, cap side","circlip and shaft step, motor side"
+Shoulder_Bearing_Cap,"inner ring on shaft, outer ring in yoke",lip in the yoke and shaft step,end cap and circlip
+Shoulder_Bearing_Motor,"inner ring on shaft, outer ring in yoke",lip in the yoke and shaft step,motor cup and circlip
+Shoulder_Motor,4x M3 to the motor lid,"motor lid, 6 screws",motor cup
+Elbow_Shaft,2x bearing 6002 (15 x 32 x 9),"circlip and shaft step, cap side","circlip and shaft step, motor side"
+Elbow_Bearing_Cap,"inner ring on shaft, outer ring in yoke",lip in the yoke and shaft step,end cap and circlip
+Elbow_Bearing_Motor,"inner ring on shaft, outer ring in yoke",lip in the yoke and shaft step,motor cup and circlip
+Elbow_Motor,4x M3 to the motor lid,"motor lid, 6 screws",motor cup
+Roll_Spindle,2x bearing 6004 (20 x 42 x 12),step against bearing 1,circlip behind bearing 2
+Roll_Bearing_1,"inner ring on spindle, outer ring in housing",bolted ring and spindle step,spacers
+Roll_Bearing_2,"inner ring on spindle, outer ring in housing",spacers,lip in the housing and circlip
+Roll_Motor,4 screws to the motor plate,"motor plate, 6 screws",gearbox bearings inside the motor
+Wrist_Shaft,2x bearing 6000 (10 x 26 x 8),"circlip and shaft step, cap side","circlip and shaft step, motor side"
+Wrist_Bearing_Cap,"inner ring on shaft, outer ring in yoke",lip in the yoke and shaft step,end cap and circlip
+Wrist_Bearing_Motor,"inner ring on shaft, outer ring in yoke",lip in the yoke and shaft step,motor cup and circlip
+Wrist_Motor,4x M3 to the motor lid,"motor lid, 6 screws",motor cup
+Motor_Thumb shaft and spool,2 gearbox bearings (inside N20),spool clamped by grub screw,gearbox held by 2x M1.6
+Motor_Index shaft and spool,2 gearbox bearings (inside N20),spool clamped by grub screw,gearbox held by 2x M1.6
+Motor_Little shaft and spool,2 gearbox bearings (inside N20),spool clamped by grub screw,gearbox held by 2x M1.6
+Motor_Thumb_turn shaft and spool,2 gearbox bearings (inside N20),spool clamped by grub screw,gearbox held by 2x M1.6
+Motor_Middle shaft and spool,2 gearbox bearings (inside N20),spool clamped by grub screw,gearbox held by 2x M1.6
+Motor_Ring shaft and spool,2 gearbox bearings (inside N20),spool clamped by grub screw,gearbox held by 2x M1.6
+Index_1_Pin,2x 683ZZ in the tongue,head,E-clip DIN 6799-2.3 in groove
+Index_1_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Index_2_Pin,2x 683ZZ in the tongue,head,E-clip DIN 6799-2.3 in groove
+Index_2_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Index_3_Pin,2x bronze bushings in the tongue,head,E-clip DIN 6799-2.3 in groove
+Index_3_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Index_Pulley,bronze pulley on fixed M2 screw,screw head,boss on Palm_Frame
+Middle_1_Pin,2x 683ZZ in the tongue,head,E-clip DIN 6799-2.3 in groove
+Middle_1_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Middle_2_Pin,2x 683ZZ in the tongue,head,E-clip DIN 6799-2.3 in groove
+Middle_2_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Middle_3_Pin,2x bronze bushings in the tongue,head,E-clip DIN 6799-2.3 in groove
+Middle_3_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Middle_Pulley,bronze pulley on fixed M2 screw,screw head,boss on Palm_Frame
+Ring_1_Pin,2x 683ZZ in the tongue,head,E-clip DIN 6799-2.3 in groove
+Ring_1_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Ring_2_Pin,2x 683ZZ in the tongue,head,E-clip DIN 6799-2.3 in groove
+Ring_2_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Ring_3_Pin,2x bronze bushings in the tongue,head,E-clip DIN 6799-2.3 in groove
+Ring_3_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Ring_Pulley,bronze pulley on fixed M2 screw,screw head,boss on Palm_Frame
+Little_1_Pin,2x 683ZZ in the tongue,head,E-clip DIN 6799-2.3 in groove
+Little_1_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Little_2_Pin,2x bronze bushings in the tongue,head,E-clip DIN 6799-2.3 in groove
+Little_2_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Little_3_Pin,2x bronze bushings in the tongue,head,E-clip DIN 6799-2.3 in groove
+Little_3_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Little_Pulley,bronze pulley on fixed M2 screw,screw head,boss on Palm_Frame
+Thumb_Turn_Pin,2x 683ZZ in Palm_Frame,head above the upper bearing,locked in Thumb_Base_Block by M2 grub screw
+Thumb_Turn_Bearing_1 and _2,bores in Palm_Frame,"shoulder in the bore, pin head","shoulder in the bore, collar of Thumb_Base_Block"
+Thumb_1_Pin,2x 683ZZ in the tongue,head,E-clip DIN 6799-2.3 in groove
+Thumb_1_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Thumb_2_Pin,2x 683ZZ in the tongue,head,E-clip DIN 6799-2.3 in groove
+Thumb_2_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Thumb_3_Pin,2x 683ZZ in the tongue,head,E-clip DIN 6799-2.3 in groove
+Thumb_3_Bearing_1 and _2,"bore in the tongue, on the 3 mm pin",cheek of the fork,cheek of the fork (bearings touch each other)
+Hand unit,"Forearm_Top_Plate, flat against Wrist_Block",4x M4 x 14,Wrist_Block

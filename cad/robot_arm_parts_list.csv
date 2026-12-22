@@ -1,0 +1,142 @@
+Part,Size (mm),Quantity,Purpose,Location,Make or buy
+Bearing 6000 (10 x 26 x 8),6000 (10 x 26 x 8),2,Carries the joint shaft,Wrist,buy
+Bearing 6002 (15 x 32 x 9),6002 (15 x 32 x 9),4,Carries the joint shaft,Shoulder,buy
+Bearing 6004 (20 x 42 x 12),6004 (20 x 42 x 12),2,Carries the spindle,Roll,buy
+Bearing 6008 (40 x 68 x 15),6008 (40 x 68 x 15),2,Carries the spindle,Turn,buy
+Bearing 683ZZ (3 x 7 x 3),683ZZ (3 x 7 x 3),22,Finger joint bearing,Index_1,buy
+Bronze bushing,3 x 5 x 2,10,Finger joint bearing,Index_3,buy
+Button screw,M1.6 x 3.5,12,Motor to clamp,,buy
+Button screw,M2 x 15,6,Lid to motor cup,,buy
+Button screw,M2 x 2.6,10,Flexor cord end,,buy
+Button screw,M2 x 3,4,Return cord end,,buy
+Button screw,M2 x 4,1,Thumb return spring cord end,,buy
+Button screw,M2 x 4.6,5,Fingertip to bone,,buy
+Button screw,M2 x 5.5,4,Panel to back plate,,buy
+Button screw,M2 x 8,4,Pulley axle,,buy
+Button screw,M2 x 8.4,4,Board to bracket,,buy
+Button screw,M3 x 10.5,6,Motor cup to yoke,,buy
+Button screw,M3 x 12,28,Ring to housing,,buy
+Button screw,M3 x 13,10,Motor plate to housing,,buy
+Button screw,M3 x 14,8,Plate to pillar,,buy
+Button screw,M3 x 15,12,Lid to motor cup,,buy
+Button screw,M3 x 17,6,Cap to yoke,,buy
+Button screw,M3 x 18,4,Plate to pillar,,buy
+Button screw,M3 x 9,2,Bracket to top plate,,buy
+Button screw,M4 x 12,12,Motor cup to yoke,,buy
+Button screw,M4 x 14,4,Hand unit to wrist,,buy
+Button screw,M4 x 14.5,4,Wrist yoke to forearm tube,,buy
+Button screw,M4 x 15,4,Forearm spindle to elbow,,buy
+Button screw,M4 x 17,12,Cap to yoke,,buy
+Button screw,M5 x 13,4,Motor to plate,,buy
+Button screw,M5 x 14,6,Motor plate to housing,,buy
+Button screw,M5 x 19,4,Turret to spindle,,buy
+Button screw,M8 x 14,6,Foot to table,,buy
+Cap screw,M3 x 15.4,2,Motor clamp to shelf,,buy
+Cap screw,M3 x 22,4,Wrist to neck,,buy
+Cap screw,M3 x 26,5,Motor clamp and plate to neck,,buy
+Cap screw,M5 x 22,6,Drum to foot,,buy
+Chips (on board),,1,Part of the board,Forearm,buy
+Circlip DIN 471-10,10 x 1,2,Stops the shaft sliding out,Wrist,buy
+Circlip DIN 471-15,15 x 1,4,Stops the shaft sliding out,Shoulder,buy
+Circlip DIN 471-20,20 x 1.2,1,Stops the spindle sliding out,Roll,buy
+Circlip DIN 471-40,40 x 1.75,1,Stops the spindle sliding out,Turn,buy
+Control Board,26 x 42,1,Drives the six motors,Forearm,buy
+Cord crimp,1.5 x 2,1,Return cord end,Thumb,buy
+Cord eyelet,4 x 1.6 x 5.8,6,Smooth cord hole,Forearm,buy
+E-clip DIN 6799,2.3,15,Stops the pin sliding out,Index_1,buy
+Elbow Coupling,"24 x 16, bores 10 and 8",1,Joins motor and joint shaft,Elbow,buy
+Flat gear motor,"40 dia x 26, with gearbox",1,Turns the joint,Wrist,buy
+Flat gear motor,"66 dia x 32, with gearbox",2,Turns the joint,Shoulder,buy
+Gear motor,"42 dia x 42, with gearbox",1,Turns the joint,Roll,buy
+Gear motor,"80 dia x 46, with gearbox",1,Turns the joint,Turn,buy
+Gear motor,N20 (12 x 10 x 24),6,Winds one tendon,Forearm,buy
+Grub screw,M2 x 2.4,6,Clamps spool to motor shaft,,buy
+Grub screw,M2 x 4.6,1,Locks the pin in the thumb block,,buy
+Grub screw,M3 x 4.77,2,Locks guide to neck pillars,,buy
+Grub screw,M3 x 4.85,1,Clamps the coupling,,buy
+Grub screw,M3 x 5.85,1,Clamps the coupling,,buy
+Grub screw,M3 x 6.85,2,Clamps the coupling,,buy
+Grub screw,M3 x 7.85,2,Clamps the coupling,,buy
+Grub screw,M4 x 6.85,1,Clamps the coupling,,buy
+Grub screw,M4 x 7.85,2,Clamps the coupling,,buy
+Grub screw,M4 x 8.85,1,Clamps the coupling,,buy
+Grub screw,M4 x 9,1,Locks the arm on the shaft,,buy
+Grub screw,M5 x 9,2,Locks the arm on the shaft,,buy
+Key DIN 6885,3 x 3 x 16,1,Shaft turns the arm,Wrist,buy
+Key DIN 6885,5 x 5 x 24,2,Shaft turns the arm,Shoulder,buy
+Motor output shaft (part of motor),10 dia,1,Part of the motor,Turn,buy
+Motor output shaft (part of motor),6 dia,1,Part of the motor,Wrist,buy
+Motor output shaft (part of motor),8 dia,3,Part of the motor,Shoulder,buy
+Roll Coupling,"24 x 22, bores 10 and 8",1,Joins motor and spindle,Roll,buy
+Shoulder Coupling,"24 x 16, bores 10 and 8",1,Joins motor and joint shaft,Shoulder,buy
+Standoff M2,4 x 5,4,Spaces the board,Forearm,buy
+Standoff M3,7 x 24,4,Spaces the plates,Forearm,buy
+Standoff M3,7 x 28,4,Joins forearm and wrist,Forearm,buy
+Standoff M3,7 x 63,4,Spaces the plates,Forearm,buy
+Threaded rod M3,M3 x 20,4,Joins pillars through the shelf,Forearm,buy
+Turn Coupling,"28 x 22, bores 12 and 10",1,Joins motor and spindle,Turn,buy
+Wrist Coupling,"18 x 16, bores 8 and 6",1,Joins motor and joint shaft,Wrist,buy
+Back Panel,52 x 36 x 2.5,1,Dark panel,Hand,make
+Back Plate,76 x 76 x 3.5,1,Back of the hand,Hand,make
+Base Drum,190 x 135,1,"Main housing, holds the turning joint",Base,make
+Board Bracket,26 x 60 x 2,1,Carries the control board,Forearm,make
+Cable Guide,42 x 52 x 5,1,Lines the cords up with the wrist,Forearm,make
+Elbow Block,80 x 32 x 100,1,Joins elbow and forearm,Elbow,make
+Elbow End Cap,84 x 12.5,1,"Covers the joint, holds the bearing ring",Elbow,make
+Elbow Motor Cup,84 x 56.5,1,"Houses the joint motor, holds the bearing ring",Elbow,make
+Elbow Motor Lid,84 x 7,1,Carries the motor,Elbow,make
+Elbow Shaft,"18 dia, 15 at the bearings",1,Joint axle,Elbow,make
+Finger bone Index 1,36 long,1,Finger segment,Index,make
+Finger bone Index 2,23 long,1,Finger segment,Index,make
+Finger bone Index 3,19 long,1,Finger segment,Index,make
+Finger bone Little 1,29 long,1,Finger segment,Little,make
+Finger bone Little 2,18 long,1,Finger segment,Little,make
+Finger bone Little 3,17 long,1,Finger segment,Little,make
+Finger bone Middle 1,40 long,1,Finger segment,Middle,make
+Finger bone Middle 2,25 long,1,Finger segment,Middle,make
+Finger bone Middle 3,20 long,1,Finger segment,Middle,make
+Finger bone Ring 1,37 long,1,Finger segment,Ring,make
+Finger bone Ring 2,24 long,1,Finger segment,Ring,make
+Finger bone Ring 3,19 long,1,Finger segment,Ring,make
+Finger bone Thumb 1,40 long,1,Finger segment,Thumb,make
+Finger bone Thumb 2,30 long,1,Finger segment,Thumb,make
+Finger bone Thumb 3,25 long,1,Finger segment,Thumb,make
+Foot,268 x 14,1,Stands on the table,Base,make
+Forearm Lower Plate,76 x 4,1,Carries three motors,Forearm,make
+Forearm Shelf,76 x 3,1,Carries three motors,Forearm,make
+Forearm Top Plate,76 x 8,1,Carries the forearm frame,Forearm,make
+Forearm Tube,76 x 214,1,"Forearm, holds the roll joint",Forearm,make
+"Guide pulley, bronze",7.2 x 2.8,4,Turns the flexor cord toward the finger,Palm,make
+Hinge pin with head,3 x 11.3,10,Finger joint axis,Index_1,make
+Hinge pin with head,3 x 16.9,1,Thumb rotation axis,Thumb,make
+Hinge pin with head,3 x 8.8,5,Finger joint axis,Index_3,make
+Motor Clamp Lower,10.5 x 57 x 12.6,1,Holds three motors,Forearm,make
+Motor Clamp Upper,10.5 x 57 x 12.6,1,Holds three motors,Forearm,make
+Motor Shell,92 x 104,1,"Covers the finger motors, window shows the spools",Hand,make
+Palm Frame,84 x 28 x 85 envelope,1,"Palm and knuckles, like metacarpal bones",Palm,make
+Roll Motor Plate,58 x 5,1,Carries the motor,Roll,make
+Roll Ring,62 x 3,1,Holds the outer bearing ring,Roll,make
+Roll Spacer Inner,25 x 20 x 14,1,Between inner rings,Roll,make
+Roll Spacer Outer,42 x 37 x 14,1,Between outer rings,Roll,make
+Roll Spindle,"20 dia, flange 64",1,Joint axle,Roll,make
+Rubber fingertip,12.2 dia,5,Soft grip,Fingertips,make
+Shoulder End Cap,84 x 12.5,1,"Covers the joint, holds the bearing ring",Shoulder,make
+Shoulder Motor Cup,84 x 56.5,1,"Houses the joint motor, holds the bearing ring",Shoulder,make
+Shoulder Motor Lid,84 x 7,1,Carries the motor,Shoulder,make
+Shoulder Shaft,"18 dia, 15 at the bearings",1,Joint axle,Shoulder,make
+Tendon spool,"12 dia, 15 flange",6,Winds the cord,Forearm,make
+Thumb turn block with pulley,14.8 dia,1,Turns the thumb toward the fingers,Thumb,make
+Turn Motor Plate,140 x 6,1,Carries the motor,Turn,make
+Turn Ring,90 x 3,1,Holds the outer bearing ring,Turn,make
+Turn Spacer Inner,45 x 40 x 10,1,Between inner rings,Turn,make
+Turn Spacer Outer,68 x 63 x 10,1,Between outer rings,Turn,make
+Turn Spindle,"40 dia, flange 84",1,Joint axle,Turn,make
+Turret,130 x 180,1,Turning yoke for the shoulder,Turret,make
+Upper Arm,300 between axes,1,Shoulder to elbow,Upper arm,make
+Wrist Adapter,34 x 52 x 20,1,"Joins forearm and palm, tendon holes inside",Forearm,make
+Wrist Block,60 x 24 x 68,1,Joins wrist and hand,Wrist,make
+Wrist End Cap,52 x 12.5,1,"Covers the joint, holds the bearing ring",Wrist,make
+Wrist Motor Cup,52 x 49,1,"Houses the joint motor, holds the bearing ring",Wrist,make
+Wrist Motor Lid,52 x 7,1,Carries the motor,Wrist,make
+Wrist Shaft,"13 dia, 10 at the bearings",1,Joint axle,Wrist,make
+Wrist Yoke,76 x 119,1,Yoke for the wrist joint,Wrist,make

@@ -1,0 +1,114 @@
+[
+ {
+  "check": "1",
+  "what": "Shoulder to elbow",
+  "expected": "300 mm",
+  "measured": "300.0001",
+  "result": "PASS"
+ },
+ {
+  "check": "1",
+  "what": "Elbow to wrist",
+  "expected": "360 mm",
+  "measured": "360.0000",
+  "result": "PASS"
+ },
+ {
+  "check": "2",
+  "what": "Wrist position against the kinematics formula, 53 poses",
+  "expected": "0 mm",
+  "measured": "0.0001",
+  "result": "PASS"
+ },
+ {
+  "check": "3",
+  "what": "Thumb to index gap at grip 1",
+  "expected": "0 to 1 mm",
+  "measured": "0.10",
+  "result": "PASS"
+ },
+ {
+  "check": "4",
+  "what": "Overlaps between all 428 parts",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "5",
+  "what": "Every part is a closed solid",
+  "expected": "0 open",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "5",
+  "what": "Parts made of separate loose pieces",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "6",
+  "what": "Screws that reach their hole, 221",
+  "expected": "all",
+  "measured": "221 ",
+  "result": "PASS"
+ },
+ {
+  "check": "6",
+  "what": "Screws cutting into solid material",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "6",
+  "what": "Rows in the retention table with an empty cell",
+  "expected": "0",
+  "measured": "0",
+  "result": "PASS"
+ },
+ {
+  "check": "7",
+  "what": "Hand parts passing through each other, 11 grip steps and straight, 12 poses",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "8",
+  "what": "Neighbouring arm sections colliding, full joint ranges, 41 poses",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "9",
+  "what": "Any collision along the demo movement, 32 poses",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "9",
+  "what": "Lowest point above the floor along the demo",
+  "expected": "over 0 mm",
+  "measured": "25.1",
+  "result": "PASS"
+ },
+ {
+  "check": "9",
+  "what": "Any collision along the demo movement, 32 poses",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "9",
+  "what": "Lowest point above the floor along the demo",
+  "expected": "over 0 mm",
+  "measured": "25.1",
+  "result": "PASS"
+ }
+]
