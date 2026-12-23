@@ -3,6 +3,7 @@
     Blender -b --factory-startup --python cad/export_web.py [-- --dump DIR]
 
 Every finger gets its own bend value c: 0 straight, 0.15 the open hand, 0.6 the pinch, 1 a fist.
+The thumb goes 0.15 open to 0.6 pinch, and the other way to 0: folded over the closed fingers.
 --dump writes finger mixes for:  python cad/robot_arm_checks.py DIR grip
 """
 import itertools
@@ -23,6 +24,8 @@ OUT = os.path.join(os.path.dirname(HERE), "web")
 os.makedirs(OUT, exist_ok=True)
 STEPS, KNOTS = 40, (0, .15, .6, 1)
 FIST = {"Index": (72, 80, 32), "Middle": (74, 82, 40), "Ring": (74, 82, 42), "Little": (74, 80, 42)}
+# turn and three bends of the thumb: folded over a fist, and half way there (first across, then down, so it clears the fingers)
+FOLD, ACROSS = (120, 0, 50, 80), (115, 0, 0, 0)
 FINGERS = ("Thumb", "Index", "Middle", "Ring", "Little")
 C5 = dict.fromkeys(FINGERS, .15)                         # current bend of every finger
 
@@ -32,7 +35,8 @@ def bend(j, c):
     n, _, i = j.rpartition("_")
     if n == "Thumb":
         a, b = R.POSES["Thumb_turn"] if i == "Base" else R.POSES["Thumb"][int(i) - 1]
-        v = float(np.interp(c, KNOTS, (a, a, b, b)))
+        k = 0 if i == "Base" else int(i)
+        v = float(np.interp(c, (0, .075, .15, .6, 1), (FOLD[k], ACROSS[k], a, b, b)))
         return v - (R.THUMB["zero"] if i == "1" else 0)
     a, b = R.POSES[n][int(i) - 1]
     return float(np.interp(c, KNOTS, (0, a, b, FIST[n][int(i) - 1])))
@@ -82,9 +86,11 @@ if "--dump" in sys.argv:
             me.loop_triangles.foreach_get("vertices", f)
             d[me.name + "|v"], d[me.name + "|f"] = v.reshape(-1, 3), f.reshape(-1, 3)
     # rule used by the page: the index finger curls past the pinch only while the thumb is at 0.40 or less
-    mixes = [(t, i, m, m, m) for t, i, m in itertools.product((0, .3, .4), (0, .6, .8, 1), (0, 1))]
+    mixes = [(t, i, m, m, m) for t, i, m in itertools.product((.15, .3, .4), (0, .6, .8, 1), (0, 1))]
     mixes += [(t, i, 1 - i, 1, 0) for t, i in itertools.product((.4, .45, .5, .55, .6), (0, .15, .3, .45, .6))]
-    mixes += [(.4, i, m, m, m) for i, m in itertools.product((.65, .7, .9), (.3, .6))] + [(0, 0, 1, 0, 1), (0, 1, 0, 1, 0), (.3, .3, 1, .3, 1)]
+    mixes += [(.4, i, m, m, m) for i, m in itertools.product((.65, .7, .9), (.3, .6))] + [(.15, 0, 1, 0, 1), (.15, 1, 0, 1, 0), (.3, .3, 1, .3, 1)]
+    # the thumb folds only while all four fingers are at 0.97 or more
+    mixes += [(t, *f) for t in (0, .0125, .025, .0375, .05, .0625, .075, .1, .125) for f in ((1,) * 4, (.97,) * 4, (.97, 1, .97, 1), (1, .97, 1, .97))]
     for mix in mixes:
         set_fingers(**dict(zip(FINGERS, mix)))
         out["grip " + " ".join(f"{v:g}" for v in mix)] = {o.name: [list(r) for r in o.matrix_world] for o in obs}

@@ -10,10 +10,11 @@ vision.py keeps its simple fingertip tracker for main.py; this module is used by
 The maths needs no camera and is tested in tests/test_gestures.py. Image points are mirrored, 0..1, y down.
 
 Finger values are "bend" values c, the same as in cad/export_web.py:
-    0 straight, 0.15 relaxed open, 0.6 pinch, 1 fist        (thumb: 0.15 open to 0.6 across the palm)
+    0 straight, 0.15 relaxed open, 0.6 pinch, 1 fist        (thumb: 0.15 open to 0.6 across the palm, 0 folded over a fist)
 """
 import math
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -28,6 +29,9 @@ BEND = {"index": (0, 28, 102, 184), "middle": (0, 31, 144, 196), "ring": (0, 36,
 SHORTER = ((0.1, 0.25, 0.45, 0.64, 0.81, 0.95, 1.0), (165, 135, 100, 88, 62, 38, 0))
 REST = 22.0                             # what a straight human finger measures before calibration
 FULL = 215.0                            # what a tight fist measures
+FOLDED = 0.0                            # thumb value while the hand is a fist
+FIST_ON, FIST_OFF = (105, 120), (85, 100)   # least bend of the index finger, and of the other three on average, degrees
+THUMB_UP = 0.75                         # fist with the thumb further than this from the index tip, in palm widths: thumb stays out
 PINCH_ON, PINCH_OFF = 0.38, 0.55        # thumb tip to index tip, in palm widths
 START_CM, VIEW_CM = 50.0, 41.0          # usual distance of the hand, and the height a webcam sees there
 START_FRAMES = 12                       # pictures used to learn the start pose
@@ -104,19 +108,24 @@ def thumb_across(world):
     return norm(sub(world[4], world[17])) / max(norm(sub(world[5], world[17])), 1e-9)
 
 
-def finger_bends(world, pinching=False, reach=None, cal=None):
+def finger_bends(world, pinching=False, reach=None, cal=None, fist=False):
     """21 hand points in metres -> ([thumb, index, middle, ring, little] bend values, pinching).
 
     Two clues are used for each finger and the larger bend wins: the joint angles, which are weak when the
     palm faces the camera, and how much shorter the finger looks than when it was straight (reach).
+    A closed hand counts as a full fist, thumb folded unless it points away, even if it rests on the index finger like a pinch.
     """
     cal = cal or Calibration()
-    out = []
+    out, deg = [], []
     for i, f in enumerate(FINGERS[1:]):
         bend = (total_bend(world, f) - cal.rest[i]) / (FULL - cal.rest[i]) * BEND[f][3]
         if reach:
             bend = max(bend, interp(reach[i] / cal.reach[i], *SHORTER))
+        deg.append(bend)
         out.append(interp(bend, BEND[f], (0, OPEN, PINCH, FIST)))
+    first, rest = FIST_OFF if fist else FIST_ON
+    if deg[0] > first and sum(deg[1:]) / 3 > rest and min(deg[1:]) > first - 15:
+        return [FOLDED if pinch_gap(world) < THUMB_UP else OPEN] + [FIST] * 4, False
     thumb = interp(thumb_across(world) / cal.thumb, (0.6, 0.95), (PINCH, OPEN))
     gap = pinch_gap(world)
     pinching = gap < (PINCH_OFF if pinching else PINCH_ON) and out[0] < 0.85   # a fist is not a pinch
@@ -223,7 +232,7 @@ class ArmReach:
 UPPER, FORE = 28.0, 26.0                # usual upper arm and forearm (to the wrist), cm
 
 
-def fit_arm(shoulder, ds, elbow, wrist, hand, dirs, prev=None, f=START_CM / VIEW_CM, sig=(0.03, 0.02, 5.0, 0.5, 0.25)):
+def fit_arm(shoulder, ds, elbow, wrist, hand, dirs, prev=None, f=START_CM / VIEW_CM, sig=(0.03, 0.02, 5.0, 0.5, 0.4)):
     """Turn a flat picture into a 3D arm: the upper arm and forearm directions (right, up, forward to the camera) that
     best explain what is seen. Points are (u, v[, weight]) in picture heights from the middle; lengths in cm.
 
@@ -282,6 +291,14 @@ def hand_lean(world):
     return math.degrees(math.atan2(-u[2], math.hypot(u[0], u[1])))
 
 
+POOL = ThreadPoolExecutor(1)            # reads the hand while the body is being read
+
+
+def swing_angle(x, z):
+    """Sideways direction of the hand from the shoulder in degrees. 5 cm are added in front, so a hand close to the shoulder stays steady."""
+    return math.degrees(math.atan2(x, max(z, 0.0) + 5.0))
+
+
 class Calibration:
     """Learns the user's open hand: from the first 15 pictures, then from any straighter finger."""
 
@@ -328,7 +345,7 @@ class GestureTracker:
         self.body.reset()
         self.f, self.mode = {}, None
         self.fingers, self.cut, self.missed = Calibration(), 0, 0
-        self.pinch, self.side, self.spot, self.ref, self.sizes = False, None, None, None, []
+        self.pinch, self.fist, self.side, self.spot, self.ref, self.sizes = False, False, None, None, None, []
         self.arm = ArmReach()
         self.lean0, self.lean, self.bones, self.side0, self.sides, self.held = None, 0.0, None, None, [], [0.0] * 5
         self.place, self.place0 = None, None                # where the 3D arm puts the hand, and where it started
@@ -359,18 +376,19 @@ class GestureTracker:
         a, b = self.bones = fit_arm(joint, body[1], elbow, seen, hand, dirs, self.bones)
         x, _, z = self.place = [UPPER * p + FORE * q for p, q in zip(a, b)]
         if self.side0 is None:                              # sideways is measured from where the hand started
-            self.sides = [v for v in self.sides if abs(v - x) < 5] + [x]
+            self.sides = [v for v in self.sides if abs(v[0] - x) < 5] + [(x, z)]
             if len(self.sides) < START_FRAMES:
                 return None
-            self.side0, self.place0 = sorted(self.sides)[len(self.sides) // 2], self.place
+            self.side0 = swing_angle(*(sorted(c)[len(c) // 2] for c in zip(*self.sides)))
+            self.place0 = self.place
         if face > 0.5:                                      # from the edge, or with no hand, the wrist cannot be read
             lean = hand_lean(world)
             self.lean0 = lean if self.lean0 is None else self.lean0
             self.lean = min(max(2 * (lean - self.lean0), -60.0), 60.0)
         else:
             self.lean *= 0.9
-        out = dict(swing=math.degrees(math.atan2(x - self.side0, max(z, 0) + 20)), lift=90 + slope(a), slope=slope(b), lean=self.lean)
-        return {k: self.smooth(k, v, t, cutoff=0.7 if k == "lean" else 1.2, beta=0.02) for k, v in out.items()}
+        out = dict(swing=swing_angle(x, z) - self.side0, lift=90 + slope(a), slope=slope(b), lean=self.lean)
+        return {k: self.smooth(k, v, t, **(dict(cutoff=0.7, beta=0.02) if k == "lean" else dict(cutoff=2.0, beta=0.08))) for k, v in out.items()}
 
     def _look_closer(self, rgb, near, k=0.45):
         H, W = rgb.shape[:2]
@@ -390,6 +408,7 @@ class GestureTracker:
         aspect = rgb.shape[1] / rgb.shape[0]
         out = dict(mode=mode, ok=False, hand=None, arm=None, hint="")
         near, body, wrist, limb = self.spot, None, None, None
+        seen_hands = POOL.submit(self.hands.process, rgb)
         if mode == "arm":
             H, W = rgb.shape[:2]
             cx, cy, k = CUTS[self.cut]
@@ -430,7 +449,7 @@ class GestureTracker:
                 self.cut, self.missed = (self.cut + 1) % len(CUTS), 0
             if not out["ok"]:
                 out["hint"] = "Sit back until both shoulders and your hand are in the picture"
-        h = self._hand(self.hands.process(rgb), near)
+        h = self._hand(seen_hands.result(), near)
         if h and mode == "arm" and (near is None or h[0] > 0.2):
             h = None                                        # that is the other hand
         if not h and mode == "arm" and near:
@@ -438,13 +457,14 @@ class GestureTracker:
         if h:
             _, img, world = h
             self.spot = img[0]
-            bends, self.pinch = finger_bends(world, self.pinch, finger_reach(img, aspect), self.fingers.update(world, finger_reach(img, aspect)))
-            bends = [self.smooth("finger%d" % i, b, t, cutoff=2.0, beta=1.0) for i, b in enumerate(bends)]
+            bends, self.pinch = finger_bends(world, self.pinch, finger_reach(img, aspect), self.fingers.update(world, finger_reach(img, aspect)), self.fist)
+            self.fist = min(bends[1:]) == FIST
+            bends = [self.smooth("finger%d" % i, b, t, cutoff=2.0, beta=2.0) for i, b in enumerate(bends)]
             if mode == "arm":                               # a finger cut off by the edge of the picture keeps its last value
                 for i in range(5):
                     if all(0.01 < c < 0.99 for p in img[4 * i + 2:4 * i + 5] for c in p):
                         self.held[i] = bends[i]
-                bends = [max(b, OPEN) if i == 0 else b for i, b in enumerate(self.held)]
+                bends = [max(b, OPEN) if i == 0 and not self.fist else b for i, b in enumerate(self.held)]
             u, v, size, tilt = palm_pose(img, aspect)
             sizes = (size, palm_scale(world, img, aspect))
             if self.ref is None:                            # distance is measured from where the hand started
@@ -453,10 +473,10 @@ class GestureTracker:
                     self.ref = [max(sorted(c)[len(c) // 2], 1e-9) for c in zip(*self.sizes)]
             # either measure can shrink when the hand turns or closes, so take the larger
             near = max(s / r for s, r in zip(sizes, self.ref)) if self.ref else 1.0
-            near = min(max(self.smooth("near", near, t, cutoff=0.8, beta=0.8), 0.4), 3.0)
+            near = min(max(self.smooth("near", near, t, **(dict(cutoff=1.5, beta=2.0) if mode == "arm" else dict(cutoff=0.8, beta=0.8))), 0.4), 3.0)
             u, v = self.smooth("u", u, t), self.smooth("v", v, t)
             out["hand"] = dict(points=img, bends=bends, pinch=self.pinch, u=u, v=v, near=near,
-                               move=palm_move(u, v, near, aspect) if self.ref else None, tilt=self.smooth("tilt", tilt, t, cutoff=1.0, beta=0.02))
+                               move=palm_move(u, v, near, aspect) if self.ref else None, tilt=self.smooth("tilt", tilt, t, **(dict(cutoff=2.0, beta=0.08) if mode == "arm" else dict(cutoff=1.0, beta=0.02))))
             if mode == "palm":
                 out["ok"] = True
         if mode == "arm":
@@ -468,7 +488,7 @@ class GestureTracker:
                 parts = self._parts(limb, wrist, h, body, aspect, t) if limb else None
                 if m and parts and not h:                   # hand too close or cut off: go by the 3D arm
                     m = sub(self.place, self.place0)
-                m = m and [self.smooth("move%d" % i, v, t, cutoff=1.0, beta=0.08) for i, v in enumerate(m)]
+                m = m and [self.smooth("move%d" % i, v, t, cutoff=1.5, beta=0.2) for i, v in enumerate(m)]
                 out["arm"] = dict(move=m, parts=parts)
                 out["ok"] = self.arm.body is not None
             else:

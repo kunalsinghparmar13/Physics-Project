@@ -36,6 +36,19 @@ def test_fist_closes_every_finger_and_thumb_stays_clear():
     assert not pinch and min(b[1:]) == G.FIST and b[0] <= G.THUMB_CLEAR
 
 
+def test_closed_hand_is_a_fist_with_the_thumb_folded_not_a_pinch():
+    for pinching in (False, True):                                # the thumb rests on the index finger, as in boxing
+        b, pinch = G.finger_bends(hand((65,) * 4, thumb_out=False), pinching)
+        assert b == [G.FOLDED] + [G.FIST] * 4 and not pinch
+    b, _ = G.finger_bends(hand((65,) * 4))                        # thumbs up
+    assert b == [G.OPEN] + [G.FIST] * 4
+
+
+def test_fist_does_not_flicker():
+    edge = hand((42,) * 4, thumb_out=False)                     # between the two limits
+    assert min(G.finger_bends(edge, fist=True)[0][1:]) == G.FIST > max(G.finger_bends(edge, fist=False)[0][1:])
+
+
 def test_each_finger_is_read_on_its_own():
     for k in range(4):
         bend = [0] * 4
@@ -180,3 +193,10 @@ def test_arm_fit_finds_the_bones():
         for hand in ((ds - w[2], 1.0), None):
             q, r = G.fit_arm(sh, ds, (*see(e), 1.0), (*see(w), 1.0), hand, rough)
             assert abs(90 + G.slope(q) - lift) < 6 and abs(G.slope(r) - up) < (4 if hand else 13), (lift, up, hand, 90 + G.slope(q), G.slope(r))
+
+
+def test_swing_is_read_as_the_direction_from_the_shoulder():
+    for deg in (-40, -15, 0, 25, 45):
+        x, z = 45 * math.sin(math.radians(deg)), 45 * math.cos(math.radians(deg))
+        assert abs(G.swing_angle(x, z) - deg) < 5
+    assert abs(G.swing_angle(2, 0)) < 25            # hand at the shoulder: a small shake is not a big swing

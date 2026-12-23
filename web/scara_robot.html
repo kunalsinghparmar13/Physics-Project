@@ -66,7 +66,7 @@ function seen(z=cur.z,g=cur.f[0]){const q=pose({...cur,z})[node('J3_Quill')],m=m
 // the load as a disc against the two jaws: how far it must move to be clear
 function shove(s){const r=wide(L.load);let best=[0,0];for(const k of[-1,1]){const a=k>0?s.half:-s.half-.031,b=a+.031,px=lim(s.x,a,b),py=lim(s.y,-.0112,.0112);let dx=s.x-px,dy=s.y-py,d=Math.hypot(dx,dy);if(d>=r)continue;
   if(d<1e-7){const o=[[a-r-s.x,0],[b+r-s.x,0],[0,-.0112-r-s.y],[0,.0112+r-s.y]];best=o.reduce((p,c)=>Math.hypot(...c)<Math.hypot(...p)?c:p)}else best=[best[0]+dx/d*(r-d),best[1]+dy/d*(r-d)]}return best}
-function loadStep(dt,shut){const l=L.load;let z=eye.on()&&!l?down40:zw;if(l&&L.held)z=Math.max(z,zGrab);let nz=cur.z+lim(z-cur.z,-.08*dt,.08*dt),g=cur.f[0]+lim(shut-cur.f[0],-3*dt,3*dt);
+function loadStep(dt,shut){const l=L.load;let z=eye.on()&&!job?down40:zw;if(l&&L.held)z=Math.max(z,zGrab);let nz=cur.z+lim(z-cur.z,-.08*dt,.08*dt),g=cur.f[0]+lim(shut-cur.f[0],-3*dt,3*dt);
  if(!l){cur.z=nz;cur.f=[g];return}
  if(L.held){g=Math.min(g,gap);cur.z=nz;cur.f=[g];L.follow(pose(cur)[node('J3_Quill')]);if(g<gap-.02){L.drop();return}
   const q=pose(cur)[node('J3_Quill')];if(L.slip(q,window.T?.power(l),dt)&&(L.landed||seen().lap<.003))lost();return}
@@ -90,9 +90,10 @@ function*both(){if(yield*pick())yield*place(L.other())}
 function*mouse(){if((yield*pick())&&!down)yield*place(tcp())}
 const begin=j=>{if(!L.load||job)return;stop();job=j};
 const L=loadMenu({box:$('loads'),arm:'scara',gl,spots:[[.25,.2],[-.25,.25]],actions:{pick:()=>begin(pick()),place:()=>begin(place(L.other())),here:()=>begin(place(tcp())),both:()=>begin(both()),clear:()=>{job=null;keep=false;zw=0}}});window.L=L;
-// camera with a load: the start position is between the rings; palm 1 cm = 20 mm, whole arm 1 cm = 12 mm
-const steer=handLoad({L,busy:()=>!!job,pick:()=>begin(pick()),place:p=>begin(place(p)),move:p=>send(p[0],p[1],false),diff:(p,q)=>[q[0]-p[0],q[1]-p[1]],
- aim:(m,mode)=>{const k=mode=='palm'?.02:.012,x=lim(k*m[0],-.45,.45),y=lim(.225+k*m[2],-.1,.45),r=Math.hypot(x,y)||1,s=lim(r,.19,.49)/r;return[x*s,y*s]}});window.steer=steer;
+// camera: palm 1 cm = 20 mm, whole arm 1 cm = 12 mm, the same as sim_browser.py does without a load; up and down moves the gripper 40 mm
+const height=d=>{const m=d.mode=='palm'?d.hand?.move:d.arm?.move,k=d.mode=='palm'?5:12;if(m)down40=-.04*lim((k-m[1])/(2*k),0,1);return m};
+const steer=handLoad({L,busy:()=>!!job,pick:()=>begin(pick()),place:p=>begin(place(p)),at:tcp,diff:(p,q)=>[q[0]-p[0],q[1]-p[1]],
+ move:(d,shut)=>{const m=height(d),k=d.mode=='palm'?.02:.012;if(!m)return false;send(lim(k*m[0],-.45,.45),lim(.28+k*m[2],.05,.48),shut);return true}});window.steer=steer;
 let seenLoad=null;
 function draw(){W=pose(cur);const v=view(),q=W[M.nodes.findIndex(n=>n.name=='J3_Quill')],tz=q[14]+M.tcp[2];gl.viewport(0,0,v.w,v.h);gl.clearColor(.56,.62,.69,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.uniformMatrix4fv(uV,false,v.V);gl.uniform3fv(uE,v.E);
  const strip=(o,g,m,c=[0,0,0])=>{gl.uniform1f(uG,g);gl.uniformMatrix4fv(uM,false,m);gl.uniform3fv(uC,c);gl.bindVertexArray(o.v);gl.vertexAttrib3f(1,0,0,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,o.n)};
@@ -111,7 +112,7 @@ async function send(x,y,d){next=[400+700*x,560-700*y,d];if(busy)return;busy=true
 function spot(e,h=.0895){const r=$('c').getBoundingClientRect(),v=view(),a=((e.clientX-r.left)/r.width*2-1)/(v.f*v.k),b=(1-(e.clientY-r.top)/r.height*2)/v.f,d=[0,1,2].map(i=>v.x[i]*a+v.y[i]*b-v.z[i]);if(d[2]>-.02)return null;const s=(h-v.E[2])/d[2];return[v.E[0]+d[0]*s,v.E[1]+d[1]*s]}
 const at=e=>{const p=M&&!job&&spot(e);if(p)send(p[0],p[1],down)};
 function stop(){t0=0;$('auto').textContent='Start auto demo';$('auto').setAttribute('aria-pressed',false)}
-const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'scara',load:()=>L.load,onStop:()=>{L.aim=null},onStart:()=>{steer.reset();stop();job=null;zw=0;down40=0},onTarget:d=>{if(L.load)return steer(d);const m=d.mode=='palm'?d.hand?.move:d.arm?.move,k=d.mode=='palm'?5:12;if(m)down40=-.04*lim((k-m[1])/(2*k),0,1);}});
+const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'scara',load:()=>L.load,onStop:()=>{L.aim=null},onStart:()=>{steer.reset();stop();job=null;zw=0;down40=0},onTarget:d=>{if(L.load)return steer(d);height(d)}});
 const c=$('c');c.oncontextmenu=e=>e.preventDefault();
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(e.button){look=[e.clientX,e.clientY];return}if(eye.on())return;stop();down=true;if(M&&L.load&&!L.held&&!job&&[0,.2,.4,.6,.8,1].some(k=>{const p=spot(e,k*L.load.h);return p&&Math.hypot(p[0]-L.m[12],p[1]-L.m[13])<wide(L.load)+.012})){L.msg='';job=mouse();return}at(e)};
 c.onpointermove=e=>{if(look){cam.az-=(e.clientX-look[0])*.4;cam.el=lim(cam.el+(e.clientY-look[1])*.4,2,89);look=[e.clientX,e.clientY];above(false);return}if(!t0&&!eye.on())at(e)};

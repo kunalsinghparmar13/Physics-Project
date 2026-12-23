@@ -126,21 +126,22 @@ function*both(){if(yield*pick())yield*place(L.other())}
 const begin=j=>{if(!L.load||job)return;stop();msg=held='';route=[];job=j};
 const ring=a=>[.466*Math.cos(a*D),.466*Math.sin(a*D),a*D-Math.asin(35/466)];
 const L=loadMenu({box:$('loads'),arm:'arm',gl,spots:[ring(-25),ring(35)],actions:{pick:()=>begin(pick()),place:()=>begin(place(L.other())),here:()=>begin(place([L.m[12],L.m[13]])),both:()=>begin(both()),clear:()=>{if(job){job=null;route=[];goal={...cur}}}}});window.L=L;
-// camera with a load: the start position is half way between the rings; palm 1 cm = 2.5 degrees or 15 mm, whole arm 1 cm = 1.5 degrees or 8 mm
+// how far out the load can stand
 let span=null;const spanOf=()=>{if(span?.l!==L.load){let lo=9e9,hi=0;for(let r=260;r<=600;r+=2)if(over([r/1000,0],low())&&over([r/1000,0],high())){lo=Math.min(lo,r);hi=r}span={l:L.load,lo:lo+2,hi:hi-2}}return span};
-const steer=handLoad({L,busy:()=>!!job,pick:()=>begin(pick()),place:p=>begin(place(p)),
- aim:(m,mode)=>{const[a,b]=mode=='palm'?[2.5,15]:[1.5,8],s=spanOf(),t=L.rings()[0],r=lim(Math.hypot(t[0],t[1])*1000+b*m[2],s.lo,s.hi)/1000,w=lim(5+a*m[0],-80,80)*D;return[r*Math.cos(w),r*Math.sin(w)]},
+// camera with a load: the arm and fingers follow the user as they do without one; at = the knuckles seen from above, or the load
+const steer=handLoad({L,busy:()=>!!job,near:mode=>HOOK()?.17:mode=='palm'?.09:.14,pick:()=>begin(pick()),
+ place:p=>{const s=spanOf(),R=Math.hypot(p[0],p[1])||1,k=lim(R,s.lo/1000,s.hi/1000)/R;begin(place([p[0]*k,p[1]*k]))},
+ at:()=>{if(L.held)return[L.m[12],L.m[13]];const w=pose(cur),a=w[idx('Index_1')],b=w[idx('Little_1')];return[(a[12]+b[12])/2,(a[13]+b[13])/2]},
  diff:(p,q)=>[(Math.atan2(q[1],q[0])-Math.atan2(p[1],p[0]))*.45,Math.hypot(...q)-Math.hypot(...p)],
- move:p=>{const q=over(p,high());if(!q)return;const f=L.held?fingers(cur):open();
-  // from any other pose, first lift the hand and turn it the right way
-  if(!L.held&&(Math.abs(fk(cur)[2]-high())>40||Math.abs(cur.j5-cur.j2-cur.j3-(HOOK()?0:TILT))>8||Math.abs(cur.j4)>3)){begin(reachTo(q,f));return}
-  held='';route=[];goal={...q,...f}}});window.steer=steer;
+ move:d=>{const g=fromCamera(d,goal);if(!g)return false;held='';route=route.length&&!L.held?route:[];goal=L.held?{...g,...fingers(cur)}:g;return true}});window.steer=steer;
 const tick=dt=>{jdt=dt;if(job&&job.next().done)job=null;const r=advance(cur,dt);cur=r[0];if(r[1]&&!job)held=r[1];loadStep(dt)};
 const KEYS=['j1','j2','j3','j4','j5','f0','f1','f2','f3','f4'],fing=k=>k[0]=='f';
 // the index finger can curl past the pinch only when the thumb is out of its way (checked with the solid parts)
-function clear(q,to){const n={...to};if(n.f1>.6&&q.f0>.401)n.f1=.6;if(n.f0>.4&&(q.f1>.601||to.f1>.6))n.f0=.4;return n}
+function clear(q,to){const n={...to};if(n.f1>.6&&q.f0>.401)n.f1=.6;if(n.f0>.4&&(q.f1>.601||to.f1>.6))n.f0=.4;
+ // the thumb folds over the fingers (below 0.15) last and comes out first
+ const shut=k=>Math.min(k.f1,k.f2,k.f3,k.f4)>=.97;if(n.f0<.15&&!(shut(q)&&shut(to)))n.f0=.15;if(q.f0<.149)for(const k of['f1','f2','f3','f4'])n[k]=Math.max(n[k],.97);return n}
 // one move towards the goal; if it would touch something, try smaller moves, then each joint alone; otherwise stay
-function step(q,to,dt){to=clear(q,to);const full={};let far=0;for(const k of KEYS){const v=(fing(k)?2.6:140)*dt,d=Math.max(-v,Math.min(v,to[k]-q[k]));full[k]=d;far=Math.max(far,Math.abs(d))}
+function step(q,to,dt){to=clear(q,to);const full={};let far=0;for(const k of KEYS){const v=(k=='f0'&&(to.f0<.15&&q.f0<=.15||q.f0<.149)?.4:fing(k)?2.6:140)*dt,d=Math.max(-v,Math.min(v,to[k]-q[k]));full[k]=d;far=Math.max(far,Math.abs(d))}
  if(far<1e-9)return[q,''];let why='';
  const go=(f,ks)=>{const n={...q};for(const k of ks)n[k]+=full[k]*f;const h=hits(pose(n),GAP)[1];if(h){why=h;return null}return n};
  for(const f of[1,.5,.25,.1]){const n=go(f,KEYS);if(n)return[n,'']}
@@ -164,23 +165,27 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(t0){if(route.le
  if(t-shown>100){shown=t;const p=fk(cur),[low]=hits(W);$('info').textContent=`Wrist at x ${p[0].toFixed(0)}, y ${p[1].toFixed(0)}, z ${p[2].toFixed(0)} mm. Lowest point of the hand ${(low*1000).toFixed(0)} mm above the floor.`;$('warn').textContent=msg||(held?`Stopped just before touching the ${held}.`:'');if(!drag)sync()}
  requestAnimationFrame(frame)}
 let msg='';
-function sync(){const p=fk(goal),v={...goal,grip:Math.max(0,Math.min(1,(goal.f1+goal.f2+goal.f3+goal.f4-.6)/1.8)),x:p[0],y:p[1],z:p[2]};for(const k in LIM){S[k].value=v[k];S[k].nextSibling.value=k=='grip'||fing(k)?Math.round((k=='f0'?(v[k]-.15)/.45:v[k])*100)+'%':Math.round(v[k])+(k[0]=='j'?'°':'')}}
+function sync(){const p=fk(goal),v={...goal,grip:Math.max(0,Math.min(1,(goal.f1+goal.f2+goal.f3+goal.f4-.6)/1.8)),x:p[0],y:p[1],z:p[2]};for(const k in LIM){S[k].value=v[k];S[k].nextSibling.value=k=='f0'&&v[k]<.149?'folded':k=='grip'||fing(k)?Math.round((k=='f0'?(v[k]-.15)/.45:v[k])*100)+'%':Math.round(v[k])+(k[0]=='j'?'°':'')}}
 function stop(){t0=0;$('demo').textContent='Start demo'}
 for(const k in LIM){const[a,b,n]=LIM[k],l=document.createElement('label');l.innerHTML=`<span>${n}</span><input type=range min=${a} max=${b} step=${k=='grip'||fing(k)?.01:1}><output></output>`;$('s').append(l);S[k]=l.children[1];
  S[k].onpointerdown=()=>drag=true;S[k].oninput=()=>{stop();job=null;if(eye.on())eye.stop();msg=held='';route=[];if('xyz'.includes(k)){const q=ik(+S.x.value,+S.y.value,+S.z.value);if(!q){msg='The wrist cannot reach that point.';S[k].nextSibling.value=S[k].value;return}goal={...goal,...q}}else if(k=='grip')goal={...goal,...gripAll(+S.grip.value)};else goal={...goal,[k]:+S[k].value};sync()}}
 window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointercancel',()=>drag=false);
 // what the camera sees (gestures.py) -> joint goals
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'new',load:()=>L.load,onStop:()=>{cam.up=0;L.aim=null},onStart:()=>{stop();job=null;cam.d=Math.max(cam.d,2.2);msg=held='';route=L.load?[]:lift();if(L.load)goal={...cur};steer.reset()},onTarget:d=>{if(L.load){cam.up*=.85;return steer(d)}cam.up+=((d.mode=='arm'?.18:0)-cam.up)*.15;if(d.mode=='arm'&&cam.up<.17)cam.d=Math.max(cam.d,2.7);const g=fromCamera(d,goal);if(g){held='';goal=g}}});
+const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'new',load:()=>L.load,onStop:()=>{cam.up=0;L.aim=null},onStart:()=>{stop();job=null;cam.d=Math.max(cam.d,2.2);msg=held='';route=lift();if(L.held){const f=fingers(cur);route=route.map(q=>({...q,...f}))}steer.reset()},onTarget:d=>{cam.up+=((d.mode=='arm'?.18:0)-cam.up)*.15;if(d.mode=='arm'&&cam.up<.17)cam.d=Math.max(cam.d,2.7);if(L.load)return steer(d);const g=fromCamera(d,goal);if(g){held='';goal=g}}});
 // joints for the reachable point nearest to radius r, direction s, height z
 function reach(r,s,z){let best=null,far=1e9;for(let h=385;h<=680;h+=5)for(let k=300;k<=560;k+=5){const e=Math.hypot(h-z,k-r);if(e>=far)continue;const q=ik(k*Math.cos(s),k*Math.sin(s),h);if(q){best=q;far=e}}if(far<=6)best=ik(r*Math.cos(s),r*Math.sin(s),z)||best;return best}
-function fromCamera(d,was){const h=d.hand,a=d.arm;let g={...was};if(h)h.bends.forEach((v,i)=>g['f'+i]=lim(v,...LIM['f'+i]));
- const roll=h?Math.sign(h.tilt)*Math.max(0,Math.abs(h.tilt)-8):0;
+// the user's finger bends -> robot fingers; thumb 0 = folded over a fist
+const copy=b=>Object.fromEntries(b.map((v,i)=>['f'+i,lim(v,i?LIM['f'+i][0]:0,LIM['f'+i][1])]));
+function fromCamera(d,was){const h=d.hand,a=d.arm;let g={...was};if(h)g={...g,...copy(h.bends)};
+ const dead=d.mode=='arm'?4:8,roll=h?Math.sign(h.tilt)*Math.max(0,Math.abs(h.tilt)-dead):0;
  // full arm: every part of the user's arm turns the same part of the robot; the forearm points where the user's forearm points
- if(d.mode=='arm'){const p=a&&a.parts;if(!p)return null;const up=lim(p.slope,-25,78),top=Math.min(60,60-up),j2=-45+(top+45)*lim(p.lift/100,0,1.1),lean=Math.sign(p.lean)*1.6*Math.max(0,Math.abs(p.lean)-18);
-  return{...g,j1:lim(1.2*p.swing,-80,80),j2,j3:lim(-up-j2,-60,45),j4:lim(roll,-80,80),j5:lim(90-lean,20,110)}}
+ if(d.mode=='arm'){const p=a&&a.parts;if(!p)return null;const hang=L.held&&L.load.kind=='bucket',up=lim(p.slope,-25,hang?0:78),top=Math.min(60,60-up),j2=-45+(top+45)*lim(p.lift/100,0,1.1),lean=Math.sign(p.lean)*1.6*Math.max(0,Math.abs(p.lean)-18);
+  const j3=lim(-up-j2,-60,45);return{...g,j1:lim(p.swing,-80,80),j2,j3,j4:hang?0:lim(roll,-80,80),j5:hang?Math.max(0,j2+j3):lim(90-lean,20,110)}}
  // palm: robot mm per cm of palm
- const m=h&&h.move;if(!m)return null;const[X,Y,Z]=m.map(v=>15*v),s=lim(Math.atan2(X,Math.max(380+Z,250)),-1.4,1.4),z=lim(485+Y,385,620),r=lim(Math.hypot(X,380+Z),300,560),q=reach(r,s,z);
+ const m=h&&h.move;if(!m)return null;const[X,Y,Z]=m.map(v=>15*v),s=lim(Math.atan2(X,Math.max(380+Z,250)),-1.4,1.4),r=lim(Math.hypot(X,380+Z),300,560),
+  // the bucket is tall: glide over it, and carry it clear of the floor
+  low=L.load?.kind!='bucket'?385:L.held?480:lim(575-(Math.hypot(r*Math.cos(s)-L.m[12]*1000,r*Math.sin(s)-L.m[13]*1000)-220)*1.3,385,575),q=reach(r,s,lim(485+Y,low,620));
  return q&&{...g,...q,j4:lim(roll,-80,80)}}window.fromCamera=fromCamera;window.look=()=>({goal:{...goal},cur:{...cur}});
 $('demo').onclick=()=>{if(L.load)L.choose('');job=null;if(eye.on())eye.stop();msg=held='';route=[];if(t0)stop();else{route=[...lift(),{...demoAt(0)}];t0=performance.now();$('demo').textContent='Stop demo'}};$('home').onclick=()=>{job=null;if(eye.on())eye.stop();stop();msg=held='';route=lift();goal={...HOME};if(L.held){const f=fingers(cur);route=route.map(q=>({...q,...f}));goal={...goal,...f}}sync()};$('cov').onclick=()=>{covers=!covers;$('cov').textContent=covers?'Covers off':'Covers on'};
 let dr=null;$('c').onpointerdown=e=>{dr=[e.clientX,e.clientY];$('c').setPointerCapture(e.pointerId)};$('c').onpointermove=e=>{if(!dr)return;cam.az-=(e.clientX-dr[0])*.4;cam.el=Math.max(-5,Math.min(88,cam.el+(e.clientY-dr[1])*.4));dr=[e.clientX,e.clientY]};$('c').onpointerup=()=>dr=null;$('c').onwheel=e=>{e.preventDefault();cam.d=Math.max(.5,Math.min(5,cam.d*Math.exp(e.deltaY*.001)))};
