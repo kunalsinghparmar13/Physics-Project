@@ -1,0 +1,106 @@
+Part,Size (mm),Quantity,Purpose,Location,Make or buy
+Bearing 6002 (15 x 32 x 9),6002 (15 x 32 x 9),4,Shoulder support,,buy
+Bearing LM16UU (16 x 28 x 37),LM16UU (16 x 28 x 37),1,Guides the vertical shaft,,buy
+Bearing LM8UU (8 x 15 x 24),LM8UU (8 x 15 x 24),1,Slides on the guide rod,,buy
+Button screw,M2 x 6,2,Servo to plate,,buy
+Button screw,M2.5 x 8.3,4,Pad to jaw,,buy
+Button screw,M2.5 x 9,3,Seal to hood,,buy
+Button screw,M3 x 10,14,Ring to housing,,buy
+Button screw,M3 x 11,4,Plate to body,,buy
+Button screw,M3 x 12,12,Plate to standoff,,buy
+Button screw,M3 x 16,6,Cap to link 1,,buy
+Button screw,M3 x 22,4,Cap and collar to link 2,,buy
+Button screw,M3 x 32,8,Standoff to link 2,,buy
+Button screw,M3 x 8,10,Motor to face plate,,buy
+Button screw,M4 x 10,4,Duct to column,,buy
+Button screw,M4 x 12,1,Rod end stop,,buy
+Button screw,M4 x 14,4,Housing to column,,buy
+Button screw,M4 x 18,1,Rod to link 2,,buy
+Button screw,M4 x 8,6,Cover to column,,buy
+Button screw,M5 x 14,4,Motor plate to column,,buy
+Button screw,M5 x 18,4,Gearbox to plate,,buy
+Button screw,M5 x 22,6,Column to base,,buy
+Button screw,M6 x 16,1,Elbow shaft to link 1,,buy
+Button screw,M6 x 18,1,Link 1 to shoulder shaft,,buy
+Button screw,M8 x 16.6,4,Base to table,,buy
+Cap screw,M3 x 9,2,Grips the shaft,,buy
+Cap screw,M4 x 14,2,Grips the shaft,,buy
+Cap screw,M4 x 16,1,Grips the shaft,,buy
+Cap screw,M4 x 18,1,Grips the shaft top,,buy
+Cap screw,M5 x 12,4,Motor to gearbox,,buy
+Circlip DIN 471,15 x 1,4,Stops the shaft lifting out,Shoulder,buy
+Circlip DIN 472,32 x 1.2,1,Holds the outer rings in link 2,Elbow,buy
+Dowel pin,6 x 16,1,"Mechanical limit, theta1",Shoulder,buy
+Dowel pin,6 x 34,1,"Mechanical limit, theta2",Elbow,buy
+E-clip DIN 6799,for 4 pin,7,Stops the pin sliding out,Gripper,buy
+E-clip DIN 6799,for 6 pin,1,Stops the pin sliding out,Gripper,buy
+End washer,14 x 4.4 x 2,1,Bridge cannot leave the rod,Vertical axis,buy
+Grub screw,M3 x 11.6,1,Tip sits in the groove and holds the gland,,buy
+Grub screw,M3 x 2.95,1,Locks the collar,,buy
+Grub screw,M3 x 5.8,1,Locks the gear on the drive shaft,,buy
+Grub screw,M3 x 8.6,1,Tip sits in the groove and holds the gland,,buy
+J1 Coupling,"14 to 15, 32 OD x 44",1,Joins gearbox to shaft,Column,buy
+J1 Gearbox,NEMA 23 planetary,1,"Slows the motor, adds torque",Column,buy
+J2 Coupling,"8 to 15, 26 OD x 30.5",1,Joins gearbox to elbow shaft,Elbow,buy
+J2 Gearbox,NEMA 17 planetary,1,"Slows the motor, adds torque",Elbow,buy
+Lead Screw,T8 x 85,1,Turns motor rotation into lift,Vertical axis,buy
+Micro servo,23 x 12 x 27,1,Opens and closes the jaws,Gripper,buy
+Nut,M8,1,Holds the lamp,Arm,buy
+Parallel key,5 x 5 x 24,2,Locks link 1 to the shoulder shaft,Shoulder,buy
+Power Socket,M16 panel socket and nut,1,Power and data in,Column,buy
+Ribbed hose,18 OD x 480,1,Protects the wires between column and hood,Cable,buy
+Shaft collar,8 x 14 x 6,1,Nut cannot run off the top,Vertical axis,buy
+Standoff M3,5.6 x 34,4,Carries the face plate,Vertical axis,buy
+Standoff M3,7 x 40,4,Spaces the elbow motor,Elbow,buy
+Status Lamp,M8 panel lamp,1,Shows that the robot is on,Arm,buy
+Stepper motor,NEMA 17 x 40,1,Turns the elbow,Elbow,buy
+Stepper motor,NEMA 23 x 56,1,Turns the shoulder,Column,buy
+Stepper motor with T8 screw shaft,NEMA 17 x 34,1,Moves the arm up and down,Vertical axis,buy
+Swivel cable gland,"24 body, 18 hose",2,Lets the cable follow the arm without twisting,Cable,buy
+T8 Nut,"T8, 22 flange",1,Rides on the lead screw,Vertical axis,buy
+Washer M8,8.4 x 16 x 1.6,4,,Base,buy
+Access Cover,3 thick,1,Reach the motor and wires,Column,make
+Base Plate,200 x 200 x 15,1,"Carries the robot, bolts to the table",Base,make
+Bearing Housing,137.8 OD x 56,1,Holds both shoulder bearings in line,Shoulder,make
+Bridge Plate,"60 centres, 40 x 12",1,Links the nut to the shaft,Vertical axis,make
+Cable Duct,"26 OD tube, 190 high",1,Carries the wires over the shoulder,Cable,make
+Column,150 OD x 138 ID x 275,1,"Holds the shoulder at height, houses the motor",Base,make
+Connector Panel,3 thick,1,Carries the sockets,Column,make
+Drive Shaft,6 x 22,1,Joins the servo to the left gear,Gripper,make
+Elbow Cap,58 x 11,1,Covers the end screw,Elbow,make
+Elbow Shaft,15 x 79.5,1,Link 2 turns on it,Elbow,make
+End washer,28 x 6.4 x 3,2,Clamps link 1 down,Shoulder,make
+Gear Arm L,"16 teeth, module 1.5, 45 arm",1,"Moves one jaw, geared to the other",Gripper,make
+Gear Arm R,"16 teeth, module 1.5, 45 arm",1,"Moves one jaw, geared to the other",Gripper,make
+Gear Spacer R,7 x 4.1 x 13,1,Keeps the gear in place,Gripper,make
+Gripper Back Plate,74 x 38 x 4,1,"Back support, holds the servo",Gripper,make
+Gripper Body,74 x 36 x 45,1,Clamps the gripper to the shaft,Gripper,make
+Gripper Front Plate,74 x 38 x 4,1,Front support of all four pivots,Gripper,make
+Headed pin,4 x 14.7,4,Joins gear arm and jaw,Gripper,make
+Headed pin,4 x 30,3,Side link turns on it,Gripper,make
+Hood,"3 wall, 288 x 96 x 165",1,Covers the motors on link 2,Arm,make
+J1 Motor Plate,137.8 x 8,1,Mounts the shoulder gearbox,Column,make
+J1 Retaining Ring,56 x 27 x 3.5,1,Holds the upper bearing outer ring,Shoulder,make
+J1 Spacer,20 x 15 x 5,1,"Lifts link 1, touches the inner ring only",Shoulder,make
+J1 Stop Block,4 thick,1,"Mechanical limit, theta1",Shoulder,make
+J2 Motor Plate,44 x 44 x 5,1,Mounts the elbow gearbox,Elbow,make
+J2 Spacer Lower,20 x 15 x 7,1,"Lifts link 2, touches the inner ring only",Elbow,make
+J2 Spacer Middle,20 x 15 x 4,1,Keeps the two bearings apart,Elbow,make
+Jaw L,18 x 63 x 28,1,Holds the object,Gripper,make
+Jaw Pad L,25 x 17 x 3,1,"Soft, non-slip grip",Gripper,make
+Jaw Pad R,25 x 17 x 3,1,"Soft, non-slip grip",Gripper,make
+Jaw R,18 x 63 x 28,1,Holds the object,Gripper,make
+Link 1,"300 centres, 30 thick",1,Upper arm,Arm,make
+Link 2,"200 centres, 25 thick",1,Forearm link,Arm,make
+Link Spacer L,5.3 x 4.1 x 13,1,Keeps the side link in place,Gripper,make
+Link Spacer R,5.3 x 4.1 x 13,1,Keeps the side link in place,Gripper,make
+Quill Shaft,"16 x 362, 8 bore, hardened",1,"Carries the gripper up and down, wires run inside",Vertical axis,make
+Shaft Seal,40 x 16.3 x 8,1,Keeps dust out of the hood,Arm,make
+Shoulder Cap,58 x 14,1,Covers the end screw,Shoulder,make
+Shoulder Shaft,16 stepped to 15 x 118.5,1,Carries link 1,Shoulder,make
+Side Link L,"45 centres, 10 x 6",1,Keeps the jaw upright,Gripper,make
+Side Link R,"45 centres, 10 x 6",1,Keeps the jaw upright,Gripper,make
+Z Cap Plate,50 x 18 x 3,1,Keeps the linear bearing in,Vertical axis,make
+Z Collar,"38 OD, 50 flange",1,Holds the linear bearing,Vertical axis,make
+Z Face Plate,44 x 56 x 4,1,Bolts the motor to link 2,Vertical axis,make
+Z Guide Rod,"8 x 132, hardened",1,Stops the shaft turning,Vertical axis,make

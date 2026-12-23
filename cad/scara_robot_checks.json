@@ -1,0 +1,128 @@
+[
+ {
+  "check": "1",
+  "what": "Every part is a closed solid, 221 parts",
+  "expected": "0 open",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "2",
+  "what": "Shoulder to elbow",
+  "expected": "300 mm",
+  "measured": "300.0000",
+  "result": "PASS"
+ },
+ {
+  "check": "2",
+  "what": "Elbow to tool axis",
+  "expected": "200 mm",
+  "measured": "200.0000",
+  "result": "PASS"
+ },
+ {
+  "check": "3",
+  "what": "Reach at elbow 0 degrees",
+  "expected": "500.0 mm",
+  "measured": "500.00",
+  "result": "PASS"
+ },
+ {
+  "check": "3",
+  "what": "Reach at elbow 90 degrees",
+  "expected": "360.56 mm",
+  "measured": "360.56",
+  "result": "PASS"
+ },
+ {
+  "check": "3",
+  "what": "Reach at elbow 150 degrees",
+  "expected": "161.48 mm",
+  "measured": "161.48",
+  "result": "PASS"
+ },
+ {
+  "check": "3",
+  "what": "Tool position against the team's kinematics.py, 413 poses",
+  "expected": "0 mm",
+  "measured": "0.0001",
+  "result": "PASS"
+ },
+ {
+  "check": "4",
+  "what": "Gap between the pads, closed",
+  "expected": "under 1 mm",
+  "measured": "0.30",
+  "result": "PASS"
+ },
+ {
+  "check": "4",
+  "what": "Opening between the pads, open",
+  "expected": "over 50 mm",
+  "measured": "63.9",
+  "result": "PASS"
+ },
+ {
+  "check": "4",
+  "what": "Lowest point of the gripper, shaft fully down",
+  "expected": "over 20 mm",
+  "measured": "33.0",
+  "result": "PASS"
+ },
+ {
+  "check": "5",
+  "what": "Overlaps between all parts",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "5",
+  "what": "Parts made of loose pieces",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "5",
+  "what": "Parts that touch nothing",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "6",
+  "what": "Screws that reach their hole, 117",
+  "expected": "all",
+  "measured": "117 ",
+  "result": "PASS"
+ },
+ {
+  "check": "6",
+  "what": "Screws cutting into solid material",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "6",
+  "what": "Held parts with an empty cell, 24",
+  "expected": "0",
+  "measured": "0",
+  "result": "PASS"
+ },
+ {
+  "check": "7",
+  "what": "Gripper parts and gears crossing, 11 grip steps",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ },
+ {
+  "check": "8",
+  "what": "Collisions over the full joint ranges, 400 poses",
+  "expected": "0",
+  "measured": "0 ",
+  "result": "PASS"
+ }
+]

@@ -1,0 +1,25 @@
+"Pin, shaft or bearing",Supported by,Stopped at end A by,Stopped at end B by
+Shoulder_Shaft,2x 6002 in Bearing_Housing,"top: step at Z 411 under the upper inner ring, link 1 clamped by washer + M6",bottom: step at Z 380 and DIN 471 circlip on the lower inner ring
+J1_Bearing_Lower,bore of Bearing_Housing,inner: shaft step; outer: housing shoulder at Z 380,inner: DIN 471 circlip; outer: floats with the inner ring
+J1_Bearing_Upper,bore of Bearing_Housing,inner: J1_Spacer; outer: bolted J1_Retaining_Ring,inner: shaft step; outer: housing shoulder at Z 411
+Elbow_Shaft,"keyed and bolted in Link_1, turns link 2 on 2x 6002",top: DIN 471 circlip above the bearing,bottom: washer + M6 under link 1
+J2_Bearing_Lower,bore of Link_2,inner: J2_Spacer_Middle; outer: held through the upper bearing by the circlip,inner: J2_Spacer_Lower; outer: lip in link 2
+J2_Bearing_Upper,bore of Link_2,inner: DIN 471 circlip; outer: DIN 472 circlip,inner: J2_Spacer_Middle; outer: held through the lower bearing by the lip
+J1_Gearbox output,gearbox bearings (inside bought part),clamp coupling to Shoulder_Shaft,"inside gearbox, bolted to J1_Motor_Plate"
+J2_Gearbox output,gearbox bearings (inside bought part),"inside gearbox, bolted to J2_Motor_Plate",clamp coupling to Elbow_Shaft
+Quill_Shaft,"LM16UU, and LM8UU on the guide rod stops it turning",top: clamped in Bridge_Plate,bottom: clamped in Gripper_Body
+LM16UU,bore of Z_Collar,bolted Z_Cap_Plate,lip in Z_Collar
+LM8UU,bore of Bridge_Plate,upper circlip,lower circlip
+Lead_Screw,2 motor bearings (inside Z_Motor),end collar with grub screw,is the motor's own shaft
+Z_Guide_Rod,blind hole in Link_2,washer + M4 on top,M4 screw from below link 2
+Gland_Shoulder,bore in Cable_Duct,collar on the outside face,grub screw tip in its groove
+Gland_Elbow,bore in Hood,collar on the outside face,grub screw tip in its groove
+Cable_Hose,both glands,shoulder in Gland_Shoulder,shoulder in Gland_Elbow
+Drive_Shaft,front plate hole and servo spline,E-clip outside the front plate,"step behind the gear, servo at the end"
+Jaw_Pin_L,holes in the arm and the jaw,pin head,E-clip in a groove
+Jaw_Link_Pin_L,holes in the arm and the jaw,pin head,E-clip in a groove
+Link_Pin_L,holes in the two plates,pin head,E-clip in a groove
+Jaw_Pin_R,holes in the arm and the jaw,pin head,E-clip in a groove
+Jaw_Link_Pin_R,holes in the arm and the jaw,pin head,E-clip in a groove
+Link_Pin_R,holes in the two plates,pin head,E-clip in a groove
+Gear_Pin_R,holes in the two plates,pin head,E-clip in a groove
