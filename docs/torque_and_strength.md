@@ -77,7 +77,28 @@ The page compares the force the gripper can keep up with the force the load need
 - **Below 1:** the motor can push harder for a moment, at its stall torque. The page allows 0.7 s, then the load slides out and drops.
 - **Too weak even at stall:** the load is never lifted.
 
-With the motors above, the limit is about 100 g for the SCARA gripper and 80 g for the thumb and index finger. The **Motor torque** slider makes every motor 1 to 8 times stronger. The steel cylinder is held from about 3.9 on the SCARA and 4.9 on the robot arm. Stronger motors would be bigger and heavier; that weight is not counted, and shafts, cords and gears were not checked for the extra torque.
+With the motors above, the limit is about 100 g for the SCARA gripper and 80 g for the thumb and index finger. The **Motor torque** slider makes every motor weaker or stronger, from 0.1 to 8 times the design. Lower it until the grip cannot hold a load and the load drops. The steel cylinder is held from about 3.9 on the SCARA and 4.9 on the robot arm. Stronger motors would be bigger and heavier; that weight is not counted, and shafts, cords and gears were not checked for the extra torque.
+
+Lowest **Motor torque** setting that holds each load (1 is the design). Below it, the load drops:
+
+| SCARA | Setting | Robot arm | Setting |
+|---|---|---|---|
+| Test tube, 20 g | 0.3 | Table tennis ball, 2.7 g | always held |
+| Glue stick, 40 g | 0.5 | Marker pen, 15 g | 0.2 |
+| Cardboard box, 50 g | 0.5 | AA battery, 23 g | 0.3 |
+| Wooden block, 73 g | 0.7 | Glue stick, 30 g | 0.4 |
+| Candle, 80 g | 0.8 | Cardboard box, 30 g | 0.4 |
+| Medicine bottle, 120 g | 1.2 | Wooden block, 35 g | 0.5 |
+| D battery, 140 g | 1.4 | Medicine bottle, 45 g | 0.6 |
+| Tin of paint, 200 g | 1.8 | Golf ball, 46 g | 0.6 |
+| Steel cylinder, 388 g | 3.9 | Juice bottle, 70 g | 0.9 |
+| | | Aluminium cylinder, 134 g | 1.7 |
+| | | Steel cylinder, 388 g | 4.9 |
+| | | Bucket of water, 400 g | 0.6 |
+| | | Bucket of sand, 600 g | 0.9 |
+| | | Bucket of steel nuts, 1000 g | 1.5 |
+
+The weights are typical values, not measurements. All loads use the same friction of 0.5.
 
 ### The load that needs all five fingers
 

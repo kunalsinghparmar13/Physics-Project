@@ -1,7 +1,11 @@
 // Example loads for both arms: shapes, sizes, the Load menu and the falling. Lengths in metres, mass in kilograms.
 // Each load stands on the floor; its origin is the middle of its bottom.
-const C={white:[.85,.86,.88],orange:[.85,.25,.03],black:[.03,.03,.035],gold:[.72,.42,.06],steel:[.55,.57,.6],card:[.55,.33,.15],tape:[.75,.6,.38],glass:[.35,.6,.68],red:[.7,.04,.04],blue:[.04,.16,.6],green:[.05,.45,.15]};
+const C={white:[.85,.86,.88],orange:[.85,.25,.03],black:[.03,.03,.035],gold:[.72,.42,.06],steel:[.55,.57,.6],card:[.55,.33,.15],tape:[.75,.6,.38],glass:[.35,.6,.68],red:[.7,.04,.04],blue:[.04,.16,.6],green:[.05,.45,.15],wood:[.62,.4,.2],water:[.12,.42,.62],wax:[.85,.78,.6],nut:[.3,.32,.35]};
 const cyl=(name,d,h,g,parts)=>({name,kind:'cyl',r:d/2e3,h:h/1e3,kg:g/1e3,parts,size:`${d} mm wide, ${h} mm tall`});
+const box=(name,w,h,g,c,band)=>({name,kind:'box',a:w/2e3,b:w/2e3,h:h/1e3,kg:g/1e3,c,band,size:`${w} x ${w} mm, ${h} mm tall`});
+const ball=(name,d,g,c)=>({name,kind:'ball',r:d/2e3,h:d/1e3,kg:g/1e3,c,size:`${d} mm wide`});
+// four fingers hook under the handle and the thumb closes it from the front; it stands nearer, because the hand must be upright
+const bucket=(what,g,fill,c,nuts)=>({name:`Bucket of ${what}, all five fingers`,kind:'bucket',r:.052,h:.164,rim:.062,bar:.15,barR:.014,half:.054,wire:.0515,kg:g/1e3,fill,c,nuts,spots:[-25,35].map(a=>a*Math.PI/180).map(a=>[.4*Math.cos(a),.4*Math.sin(a),a]),size:'104 mm wide, 164 mm tall',note:'Pick it up, then open any one finger with its slider and it falls.'});
 // parts of a round load: [colour, [radius mm, height mm], ...], from bottom to top
 export const LOADS={
  scara:[
@@ -9,17 +13,26 @@ export const LOADS={
   cyl('D battery',34.2,61.5,140,[['black',[0,0],[17.1,0],[17.1,42]],['gold',[17.1,42],[17.1,59.5],[5,59.5],[5,61.5],[0,61.5]]]),
   cyl('Steel cylinder',30,70,388,[['steel',[0,0],[14,0],[15,1],[15,69],[14,70],[0,70]]]),
   cyl('Test tube',16,80,20,[['glass',[0,0],[6,0],[8,3],[8,64]],['red',[8,64],[8,79],[7,80],[0,80]]]),
-  {name:'Small cardboard box',kind:'box',a:.02,b:.02,h:.06,kg:.05,size:'40 x 40 mm, 60 mm tall'}],
+  box('Small cardboard box',40,60,50,'card','tape'),
+  cyl('Glue stick',30,80,40,[['white',[0,0],[14,0],[15,1],[15,52]],['green',[15,52],[15,79],[14,80],[0,80]]]),
+  box('Wooden block',40,70,73,'wood'),
+  cyl('Candle',40,70,80,[['wax',[0,0],[19,0],[20,1],[20,69],[19,70],[0,70]]]),
+  cyl('Tin of paint',48,70,200,[['steel',[0,0],[24,0],[24,6]],['red',[24,6],[24,62]],['steel',[24,62],[24,70],[21,70],[20,68],[0,68]]])],
  arm:[
   cyl('Small medicine bottle',30,70,45,[['orange',[0,0],[14,0],[15,1.5],[15,50],[11,55]],['white',[12.5,55],[12.5,69],[11.5,70],[0,70]]]),
   cyl('AA battery',14.5,50.5,23,[['black',[0,0],[7.25,0],[7.25,34]],['gold',[7.25,34],[7.25,49],[2.7,49],[2.7,50.5],[0,50.5]]]),
   cyl('Marker pen',16,90,15,[['white',[0,0],[8,0],[8,55]],['blue',[8,55],[8,86],[6,90],[0,90]]]),
   cyl('Aluminium cylinder',30,70,134,[['steel',[0,0],[14,0],[15,1],[15,69],[14,70],[0,70]]]),
   cyl('Steel cylinder',30,70,388,[['steel',[0,0],[14,0],[15,1],[15,69],[14,70],[0,70]]]),
-  {name:'Table tennis ball',kind:'ball',r:.02,h:.04,kg:.0027,size:'40 mm wide'},
-  {name:'Small cardboard box',kind:'box',a:.015,b:.015,h:.06,kg:.03,size:'30 x 30 mm, 60 mm tall'},
-  // four fingers hook under the handle and the thumb closes it from the front; it stands nearer, because the hand must be upright
-  {name:'Bucket of sand, all five fingers',kind:'bucket',r:.052,h:.164,rim:.062,bar:.15,barR:.014,half:.054,wire:.0515,kg:.6,spots:[-25,35].map(a=>a*Math.PI/180).map(a=>[.4*Math.cos(a),.4*Math.sin(a),a]),size:'104 mm wide, 164 mm tall',note:'Pick it up, then open any one finger with its slider and it falls.'}]};
+  ball('Table tennis ball',40,2.7,'orange'),
+  box('Small cardboard box',30,60,30,'card','tape'),
+  bucket('sand',600,'card','blue'),
+  ball('Golf ball',42.7,46,'white'),
+  cyl('Glue stick',25,80,30,[['white',[0,0],[11.5,0],[12.5,1],[12.5,52]],['green',[12.5,52],[12.5,79],[11.5,80],[0,80]]]),
+  box('Wooden block',30,60,35,'wood'),
+  cyl('Small juice bottle',34,75,70,[['orange',[0,0],[16,0],[17,1.5],[17,54],[11,62]],['green',[12.5,62],[12.5,74],[11.5,75],[0,75]]]),
+  bucket('water',400,'water','red'),
+  bucket('steel nuts',1000,'black','green',1)]};
 // distance from a point to the load's surface, in the load's own frame; negative inside
 export function dist(l,x,y,z){if(l.kind=='bucket'){const cap=(u,v)=>Math.hypot(Math.max(u,0),Math.max(v,0))+Math.min(Math.max(u,v),0),q=Math.abs(y);
   return Math.min(cap(Math.hypot(x,z-l.bar)-l.barR,q-l.half),cap(Math.hypot(x,y)-.05,Math.abs(z-l.rim/2)-l.rim/2),cap(Math.hypot(x,q-l.wire)-.0012,Math.abs(z-(l.rim+l.bar)/2)-(l.bar-l.rim)/2-.006))}
@@ -33,10 +46,10 @@ export const inv=m=>{const o=new Float32Array(16);for(let i=0;i<3;i++){for(let j
 function lathe(pts,n=48){const v=[];for(let i=1;i<pts.length;i++){const[a,p]=pts[i-1],[b,q]=pts[i],k=Math.hypot(q-p,b-a)||1,nr=(q-p)/k,nz=(a-b)/k;for(let j=0;j<n;j++){const P=(t,r,z)=>{const c=Math.cos(t),s=Math.sin(t);return[r*c,r*s,z,nr*c,nr*s,nz]},t=j*2*Math.PI/n,u=(j+1)*2*Math.PI/n;v.push(...P(t,a,p),...P(u,a,p),...P(u,b,q),...P(t,a,p),...P(u,b,q),...P(t,b,q))}}return v}
 function brick(x,y,z0,z1){const v=[];for(let k=0;k<3;k++)for(const s of[-1,1]){const h=[x,y,(z1-z0)/2],a=(k+1)%3,b=(k+2)%3,P=(i,j)=>{const p=[0,0,0],n=[0,0,0];p[k]=s*h[k];p[a]=i*h[a];p[b]=j*h[b];p[2]+=(z0+z1)/2;n[k]=s;return[...p,...n]};v.push(...P(-1,-1),...P(1,-1),...P(1,1),...P(-1,-1),...P(1,1),...P(-1,1))}return v}
 function meshes(l){const mm=p=>p.map(([r,z])=>[r/1e3,z/1e3]);if(l.kind=='cyl')return l.parts.map(([c,...p])=>[C[c],lathe(mm(p)),c=='steel'?1:0]);
- if(l.kind=='ball')return[[C.orange,lathe([...Array(25).keys()].map(i=>[l.r*Math.sin(i*Math.PI/24),l.r-l.r*Math.cos(i*Math.PI/24)])),0]];
- if(l.kind=='bucket'){const move=(v,f)=>{const o=[];for(let i=0;i<v.length;i+=6)o.push(...f(v.slice(i,i+3),1),...f(v.slice(i+3,i+6),0));return o},b=l.barR,h=l.half,wire=s=>move(lathe([[.0012,l.rim-.006],[.0012,l.bar]],12),([x,y,z],k)=>[x,y+k*s*l.wire,z]);
-  return[[C.blue,lathe([[0,0],[.042,0],[.044,.002],[.049,l.rim-.003],[.05,l.rim-.003],[.05,l.rim],[.0475,l.rim],[.047,l.rim-.008]]),0],[C.card,lathe([[.0472,l.rim-.009],[.02,l.rim-.006],[0,l.rim-.005]]),0],[C.steel,[...wire(1),...wire(-1)],1],[C.black,move(lathe([[0,-h],[b-.001,-h],[b,.001-h],[b,h-.001],[b-.001,h],[0,h]]),([x,y,z],k)=>[x,z,k*l.bar-y]),0]]}
- return[[C.card,brick(l.a,l.b,0,l.h),0],[C.tape,brick(l.a+.0002,.005,-.0002,l.h+.0002),0]]}
+ if(l.kind=='ball')return[[C[l.c],lathe([...Array(25).keys()].map(i=>[l.r*Math.sin(i*Math.PI/24),l.r-l.r*Math.cos(i*Math.PI/24)])),0]];
+ if(l.kind=='bucket'){const move=(v,f)=>{const o=[];for(let i=0;i<v.length;i+=6)o.push(...f(v.slice(i,i+3),1),...f(v.slice(i+3,i+6),0));return o},b=l.barR,h=l.half,nuts=l.nuts?[...Array(26).keys()].flatMap(i=>{const q=.0082*Math.sqrt(i),t=i*2.4;return move(lathe([[.0035,0],[.0075,0],[.0075,.006],[.0035,.006],[.0035,0]],6),([x,y,z],k)=>{const c=Math.cos(t),s=Math.sin(t);return[x*c-y*s+k*q*Math.cos(t),x*s+y*c+k*q*Math.sin(t),z+k*(l.rim-.009+.002*(i%3))]})}):0,wire=s=>move(lathe([[.0012,l.rim-.006],[.0012,l.bar]],12),([x,y,z],k)=>[x,y+k*s*l.wire,z]);
+  return[[C[l.c],lathe([[0,0],[.042,0],[.044,.002],[.049,l.rim-.003],[.05,l.rim-.003],[.05,l.rim],[.0475,l.rim],[.047,l.rim-.008]]),0],[C[l.fill],lathe(l.fill=='water'?[[.0472,l.rim-.008],[0,l.rim-.008]]:[[.0472,l.rim-.009],[.02,l.rim-.006],[0,l.rim-.005]]),0],...l.nuts?[[C.nut,nuts,0]]:[],[C.steel,[...wire(1),...wire(-1)],1],[C.black,move(lathe([[0,-h],[b-.001,-h],[b,.001-h],[b,h-.001],[b-.001,h],[0,h]]),([x,y,z],k)=>[x,z,k*l.bar-y]),0]]}
+ return[[C[l.c],brick(l.a,l.b,0,l.h),0],...l.band?[[C[l.band],brick(l.a+.0002,.005,-.0002,l.h+.0002),0]]:[]]}
 // Menu and state shared by both pages. spots = [start, other], each [x, y, turn of a box in radians]. actions: pick, place (other ring), here (straight down), both, clear.
 export function loadMenu({box,arm,gl,spots,actions}){
  const S={load:null,m:null,held:false,rel:null,v:0,yaw:0,spots,msg:''},vao=d=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);for(const i of[0,1]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12)}return{v,n:d.length/6}};
