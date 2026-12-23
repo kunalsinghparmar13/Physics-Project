@@ -3,20 +3,10 @@
 export function cameraControl({button, modes, box, arm, onStart, onStop, onTarget, load = () => null}) {
   let stream = null, run = 0, mode = 'palm';
   const pick = [['palm', '1. Palm mode'], ['arm', '2. Full-arm mode']].map(([m, n]) => {
-    const b = document.createElement('button'); b.textContent = n; b.onclick = () => { mode = m; show(); }; modes.append(b); return [m, b]; });
-  const HELP = {
-    palm: arm == 'new' ? [['Palm left or right', 'hand moves left or right'], ['Palm up or down', 'hand moves up or down'], ['Palm forward (to the camera)', 'arm reaches forward'], ['Palm back (to you)', 'arm pulls back'], ['Tilt your palm', 'hand rolls']]
-      : [['Palm left or right', 'arm moves left or right'], ['Palm forward (to the camera)', 'arm moves forward'], ['Palm back (to you)', 'arm moves back'], ['Palm up or down', 'gripper moves up or down, 40 mm']],
-    arm: arm == 'new' ? [['Shoulder: swing your arm left or right', 'base turns left or right'], ['Shoulder: raise or lower your elbow', 'shoulder link leans forward or back'], ['Elbow: point your forearm up, forward or down', 'forearm points the same way'], ['Forearm: tilt your hand sideways', 'forearm rolls'], ['Wrist: bend your hand forward or back', 'wrist bends the same way']]
-      : [['Swing your arm left or right', 'arm moves left or right'], ['Raise or lower your arm', 'gripper moves up or down, 40 mm'], ['Stretch your arm forward', 'arm moves forward'], ['Pull your arm back', 'arm moves back']]};
-  const again = document.createElement('button'), help = document.createElement('table');
+    const b = document.createElement('button'); b.textContent = n; b.onclick = () => { mode = m; marks(); }; modes.append(b); return [m, b]; });
+  const again = document.createElement('button');
   again.textContent = 'Set start position'; again.onclick = () => { again.blur(); fetch('/camera/start', {method: 'POST', body: ''}); }; modes.append(again);
-  help.style.cssText = 'border-collapse:collapse;margin:4px 0 10px;font-size:14px'; modes.after(help);
-  const show = () => { list(); marks(); };
-  const LOAD = l => { const down = mode == 'palm' ? 'Lower your palm' : arm == 'new' ? 'Point your forearm down' : 'Lower your arm', up = mode == 'palm' ? 'Raise your palm' : arm == 'new' ? 'Point your forearm up' : 'Raise your arm';
-    return [[down + ' over the load', 'hand goes down to the load'], [l.kind == 'bucket' ? 'Make a fist' : 'Pinch or make a fist', 'grips the load'], [up + ', keep your hand closed', 'lifts the load'], [down + ' and open your hand', 'puts the load down'], ['Open your hand while it is up', 'the load falls']]; };
-  const list = () => { help.innerHTML = '<tr><th style="text-align:left;padding:2px 18px 2px 0">You do</th><th style="text-align:left">Robot does</th></tr>' + [...(load() ? LOAD(load()) : []), ...HELP[mode], ...(arm == 'new' ? [['Bend a finger', 'the same finger bends'], ['Close your hand to a fist', 'the whole hand closes to a fist']] : []), ['Pinch' + (arm == 'new' ? '' : ' or fist'), arm == 'new' ? 'thumb and index pinch' : 'gripper closes']].map(r => `<tr><td style="padding:2px 18px 2px 0">${r[0]}</td><td>${r[1]}</td></tr>`).join(''); };
-  const marks = () => pick.forEach(([m, b]) => b.setAttribute('aria-pressed', m == mode)); show();
+  const marks = () => pick.forEach(([m, b]) => b.setAttribute('aria-pressed', m == mode)); marks();
   const FINGERS = [['Thumb', '#f59e0b', [0, 1, 2, 3, 4]], ['Index', '#22c55e', [0, 5, 6, 7, 8]], ['Middle', '#38bdf8', [9, 10, 11, 12]], ['Ring', '#a78bfa', [13, 14, 15, 16]], ['Little', '#f472b6', [0, 17, 18, 19, 20]]];
   const line = (pts, colour, width) => { c.strokeStyle = c.fillStyle = colour; c.lineWidth = width; c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * view.width, y * 480)); c.stroke(); for (const [x, y] of pts) { c.beginPath(); c.arc(x * view.width, y * 480, width + 1, 0, 7); c.fill(); } };
   box.innerHTML = '<canvas width=640 height=480 style="width:100%;max-width:400px;height:auto;border:1px solid #cbd5e1;border-radius:8px;background:#111;display:block"></canvas><div role=status style="margin:6px 0 10px"></div>';
@@ -80,5 +70,5 @@ export function cameraControl({button, modes, box, arm, onStart, onStop, onTarge
     }
   }
   button.onclick = () => { if (button.getAttribute('aria-pressed') == 'true') stop(); else start(); };
-  return {stop, refresh: list, on: () => button.getAttribute('aria-pressed') == 'true'};
+  return {stop, on: () => button.getAttribute('aria-pressed') == 'true'};
 }

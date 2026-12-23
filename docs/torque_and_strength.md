@@ -98,6 +98,18 @@ Lowest **Motor torque** setting that holds each load (1 is the design). Below it
 | | | Bucket of sand, 600 g | 0.9 |
 | | | Bucket of steel nuts, 1000 g | 1.5 |
 
+Loads lying down:
+
+| SCARA | Setting | Robot arm | Setting |
+|---|---|---|---|
+| Plastic pipe, 45 g | 0.5 | Marker pen, 15 g | 0.2 |
+| Juice bottle, 90 g | 0.9 | AA battery, 23 g | 0.3 |
+| D battery, 140 g | 1.4 | Wooden block, 34 g | 0.5 |
+| Wooden block, 156 g | 1.5 | Medicine bottle, 45 g | 0.6 |
+| | | Aluminium cylinder, 134 g | 1.7 |
+
+Turning a load on its side does not change its weight or the friction, so it needs the same grip. Most of these loads lie on a low stand, because the grippers cannot reach low enough to take a thin load from the floor. If one falls beside its stand, the simulation puts it back after 1.5 seconds.
+
 The weights are typical values, not measurements. All loads use the same friction of 0.5.
 
 ### The load that needs all five fingers
@@ -110,7 +122,7 @@ The robot arm's bucket of sand weighs 600 g. Four fingers hook under its handle 
 
 With **Motor torque** at 1.2 or more, three fingers are enough. The four fingers are assumed to share the weight equally, and only the first knuckle is counted. Torque for the bucket is worked out with the hand hanging down.
 
-This is a simple model: friction is 0.5 for every load, the 0.7 s is chosen, and loads land standing up.
+This is a simple model: friction is 0.5 for every load, the 0.7 s is chosen, and loads never tip over: they land the way they were held.
 
 ## Strength
 

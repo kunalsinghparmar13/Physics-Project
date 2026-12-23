@@ -15,11 +15,11 @@ canvas{display:block;width:100%;height:min(62vh,640px);border:1px solid #cbd5e1;
 <div id=torque></div>
 <p>Move the mouse over the picture to move the arm. Hold the left button to close the gripper. Drag with the right button to look around, scroll to zoom. With Moving view on, the picture follows the arm in the demo, while it carries a load by itself and with the camera; it goes back to the normal view when you use the mouse.<br>
 <b>Load:</b> choose one, then press Pick and drop. Or press Pick up; once the gripper holds it, the drop buttons appear. Or use the mouse: hold the left button on the load to pick it up, move, and let go to put it down. With the camera on, close your hand over the load to pick it up and open it to put it down.<br>
-<b>Camera:</b> choose a mode, press Use my camera and hold your open palm still for a second. The table shows which movement does what. <b>Set start position</b> learns it again.<br>
+<b>Camera:</b> choose a mode, press Use my camera and hold your open palm still for a second. With a load chosen, the text under the camera picture says what to do next. <b>Set start position</b> learns it again.<br>
 Link 1 is 300 mm, link 2 (under the white hood) is 200 mm. The red ring is the target. Covers off shows the motors and bearings.</p>
 <script type=module>
 import{cameraControl}from'/web/camera.js';
-import{handLoad,ease,loadMenu,dist,inv,upright}from'/web/load.js';
+import{LOADS,handLoad,ease,loadMenu,dist,inv,upright}from'/web/load.js';
 import{torquePanel}from'/web/torque.js';
 import{movingView}from'/web/view.js';
 const D=Math.PI/180,$=i=>document.getElementById(i),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -76,8 +76,8 @@ function loadStep(dt,shut){const l=L.load;let z=eye.on()&&!job?down40:zw;if(l&&L
  if(nz<cur.z){const a=seen(nz),v=shove(a);if(a.lap>-.004&&seen().lap<=-.004&&Math.hypot(...v)>1e-6){nz=cur.z;L.msg='The gripper is above the load. Centre it first.'}}
  cur.z=nz;let s=seen();const between=s.lap>.008&&Math.abs(s.x)<s.half&&Math.abs(s.y)<.012,h=wide(l),full=gFor(h);
  if(between&&L.lost)g=Math.min(g,full);
- else if(between&&g>cur.f[0]&&g>=full){g=full;gap=full;cur.f=[g];s=seen();const t=Math.round(s.yaw/(Math.PI/2))*Math.PI/2,o=mul(s.q,upright(0,s.y,0,t));L.m=upright(o[12],o[13],L.m[14],Math.atan2(o[1],o[0]));zGrab=cur.z;L.from=L.near();L.hold(s.q);return}
- cur.f=[g];s=seen();if(s.lap>-.004){if(between&&l.kind=='box'&&g>.05){const t=Math.round(s.yaw/(Math.PI/2))*Math.PI/2,k=Math.min(1,dt*20),q=Math.atan2(s.q[1],s.q[0]),y=q+s.yaw+(t-s.yaw)*k;L.m=upright(L.m[12],L.m[13],L.m[14],y)}
+ else if(between&&g>cur.f[0]&&g>=full){g=full;gap=full;cur.f=[g];s=seen();const u=l.lie?Math.PI:Math.PI/2,t=Math.round(s.yaw/u)*u,o=mul(s.q,upright(0,s.y,0,t));L.m=upright(o[12],o[13],L.m[14],Math.atan2(o[1],o[0]));zGrab=cur.z;L.from=L.near();L.hold(s.q);return}
+ cur.f=[g];s=seen();if(s.lap>-.004){if(between&&l.kind=='box'&&!l.lie&&g>.05){const t=Math.round(s.yaw/(Math.PI/2))*Math.PI/2,k=Math.min(1,dt*20),q=Math.atan2(s.q[1],s.q[0]),y=q+s.yaw+(t-s.yaw)*k;L.m=upright(L.m[12],L.m[13],L.m[14],y)}
   const v=shove(s);if(v[0]||v[1]){L.m[12]+=s.q[0]*v[0]+s.q[4]*v[1];L.m[13]+=s.q[1]*v[0]+s.q[5]*v[1]}}
  L.fall(dt)}
 // moves made one frame at a time
@@ -86,11 +86,15 @@ function*open(){zw=0;keep=false;while(cur.f[0]>.02&&!st.closed||cur.z<-.0005&&!e
 const tcp=()=>{const q=pose(cur)[node('J3_Quill')];return[q[12],q[13]]},away=p=>Math.hypot(tcp()[0]-p[0],tcp()[1]-p[1]);
 function*go(p){const t=performance.now();while(away(p)>.0008){send(p[0],p[1],false);if(performance.now()-t>9000){L.msg='The arm cannot reach that point.';return false}yield}return true}
 function*pick(){const p=[L.m[12],L.m[13]];if(!(yield*go(p)))return false;zw=-.04;while(cur.z>-.0395)yield;keep=true;while(!L.held&&cur.f[0]<.99)yield;if(!L.held){keep=false;L.msg='The gripper missed the load.'}for(let i=0;i<10;i++)yield;zw=0;while(cur.z<-.0005)yield;return L.held}
-function*place(p){if(Math.hypot(...p)<.145+wide(L.load)*1.5){L.msg='Too close to the base to put it down. Move further out.';return false}if(!(yield*go(p)))return false;zw=-.04;while(cur.z>zGrab+.0004)yield;for(let i=0;i<6;i++)yield;keep=false;while(cur.f[0]>.02)yield;zw=0;while(cur.z<-.0005)yield;return true}
+function*place(p){if(L.load.stand){const q=L.rings().find(r=>Math.hypot(r[0]-p[0],r[1]-p[1])<.05);if(!q){L.msg='This one lies on a stand, so put it down at a ring.';return false}p=q}
+ if(Math.hypot(...p)<.145+wide(L.load)*1.5){L.msg='Too close to the base to put it down. Move further out.';return false}if(!(yield*go(p)))return false;zw=-.04;while(cur.z>zGrab+.0004)yield;for(let i=0;i<6;i++)yield;keep=false;while(cur.f[0]>.02)yield;zw=0;while(cur.z<-.0005)yield;return true}
 function*both(){if(yield*pick())yield*place(L.other())}
 function*mouse(){if((yield*pick())&&!down)yield*place(tcp())}
 const begin=j=>{if(!L.load||job)return;stop();job=j};
-const L=loadMenu({box:$('loads'),arm:'scara',gl,spots:[[.25,.2],[-.25,.25]],actions:{pick:()=>begin(pick()),place:()=>begin(place(L.other())),here:()=>begin(place(tcp())),both:()=>begin(both()),clear:()=>{job=null;keep=false;zw=0}}});window.L=L;
+// a long load must lie across the jaws, so it is turned to the angle the gripper has at each ring (links 0.3 and 0.2 m)
+const RINGS=[[.25,.2],[-.25,.25]],turnAt=(x,y)=>{const e=Math.acos((x*x+y*y-.13)/.12);return Math.atan2(y,x)-Math.atan2(.2*Math.sin(e),.3+.2*Math.cos(e))+e};
+for(const l of LOADS.scara)if(l.lie)l.spots=RINGS.map(([x,y])=>[x,y,turnAt(x,y)]);
+const L=loadMenu({box:$('loads'),arm:'scara',gl,spots:RINGS,actions:{pick:()=>begin(pick()),place:()=>begin(place(L.other())),here:()=>begin(place(tcp())),both:()=>begin(both()),clear:()=>{job=null;keep=false;zw=0}}});window.L=L;
 // camera: palm 1 cm = 20 mm, whole arm 1 cm = 12 mm, the same as sim_browser.py does without a load; up and down moves the gripper 40 mm
 const height=d=>{const m=d.mode=='palm'?d.hand?.move:d.arm?.move,k=d.mode=='palm'?5:12;if(m)down40=-.04*lim((k-m[1])/(2*k),0,1);return m};
 let off=[0,0];
@@ -99,7 +103,6 @@ const steer=handLoad({L,busy:()=>!!job,lower:mode=>mode=='palm'?'lower your palm
  // close to the load or a ring the gripper eases sideways onto it; the height is always the user's
  if(!L.held)off=[here[0]-p[0],here[1]-p[1]];else p=[p[0]+off[0],p[1]+off[1]];const c=1-ease(gap(q),.06,.11),to=[here[0]-p[0],here[1]-p[1]];p=[p[0]+(q[0]-p[0])*c,p[1]+(q[1]-p[1])*c];
  send(p[0],p[1],shut);return{c:L.held?1:c,s:-cur.z/(L.held?.036:.04),p,ring:L.held&&c>.9?i?'green':'blue':'',to}}});window.steer=steer;
-let seenLoad=null;
 function draw(){W=pose(cur);const v=view(),q=W[M.nodes.findIndex(n=>n.name=='J3_Quill')],tz=q[14]+M.tcp[2];gl.viewport(0,0,v.w,v.h);gl.clearColor(.56,.62,.69,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.uniformMatrix4fv(uV,false,v.V);gl.uniform3fv(uE,v.E);
  const strip=(o,g,m,c=[0,0,0])=>{gl.uniform1f(uG,g);gl.uniformMatrix4fv(uM,false,m);gl.uniform3fv(uC,c);gl.bindVertexArray(o.v);gl.vertexAttrib3f(1,0,0,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,o.n)};
  strip(floor,1,put(0,0,0));for(const r of reach)strip(r,2,put(0,0,.001),[.86,.9,.95]);strip(mark,2,put(st.target[0],st.target[1],tz),[.86,.05,.05]);strip(mark,2,put(st.target[0],st.target[1],.002),[.86,.05,.05]);gl.uniform1f(uG,0);
@@ -108,7 +111,7 @@ function draw(){W=pose(cur);const v=view(),q=W[M.nodes.findIndex(n=>n.name=='J3_
 // the angles come from the team's simulation, which already limits the joint speed
 async function poll(){for(;;){try{const s=await fetch('/state').then(r=>r.json());if('theta1' in s)st=s;live=true}catch{live=false;await new Promise(r=>setTimeout(r,500))}await new Promise(r=>setTimeout(r,20))}}
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;const e=1-Math.exp(-dt*25);cur.t1+=(st.theta1-cur.t1)*e;cur.t2+=(st.theta2-cur.t2)*e;
- if(eye.on()&&st.closed)keep=false;if(job&&job.next().done)job=null;loadStep(dt,keep||st.closed&&!job?1:0);L.show(!!job);if(L.load!==seenLoad){seenLoad=L.load;eye.refresh()}MV.step(dt,{turn:1.6*(108-Math.atan2(st.tip[1],st.tip[0])/D),tip:[st.tip[0],st.tip[1],.09+cur.z],mid:[0,.25,.09],load:L.load&&[L.m[12],L.m[13],L.m[14]+L.load.h],demo:!!t0,gentle:eye.on(),hold:!!look||down,flat:cam.el>85||!t0&&!job&&!eye.on()});draw();window.T?.show(L.load,L.held,W);
+ if(eye.on()&&st.closed)keep=false;if(job&&job.next().done)job=null;loadStep(dt,keep||st.closed&&!job?1:0);L.show(!!job);MV.step(dt,{turn:1.6*(108-Math.atan2(st.tip[1],st.tip[0])/D),tip:[st.tip[0],st.tip[1],.09+cur.z],mid:[0,.25,.09],load:L.load&&[L.m[12],L.m[13],L.m[14]+L.load.h],demo:!!t0,gentle:eye.on(),hold:!!look||down,flat:cam.el>85||!t0&&!job&&!eye.on()});draw();window.T?.show(L.load,L.held,W);
  $('info').textContent=`Shoulder ${st.theta1.toFixed(1)}°, elbow ${st.theta2.toFixed(1)}°. Tip at x ${(st.tip[0]*1000).toFixed(0)}, y ${(st.tip[1]*1000).toFixed(0)} mm. Gripper ${L.held?'holding the load':cur.f[0]>.5?'closed':'open'}${cur.z<-.0005?`, lowered ${(-cur.z*1000).toFixed(0)} mm`:''}.`;
  $('warn').textContent=live?st.clamped?'The target is out of reach, so the arm goes as near as it can.':'':'The simulation has stopped. Start sim_browser.py again.';requestAnimationFrame(frame)}
 let next=null,busy=false,down=false,t0=0,look=null;
