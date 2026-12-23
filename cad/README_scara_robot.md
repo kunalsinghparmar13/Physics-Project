@@ -2,7 +2,7 @@
 
 An industrial-style SCARA: white column, two links that turn flat, a hood over the motors and a 16 mm shaft that moves up and down. It is this project's own design. The general look follows industrial SCARA robots such as ABB's, and the idea of a small mechanical gripper came from a stock picture. It has no parts, logos or measurements from either.
 
-**It is a display and teaching model.** Motor torque and strength were not calculated. Wires, screw threads, bearing balls and the inside of motors and gearboxes are not modelled, and the lead screw does not turn.
+**It is a display and teaching model.** Motor torque and the strength of the main parts are estimated in [docs/torque_and_strength.md](../docs/torque_and_strength.md); nothing was tested on a real arm. Wires, screw threads, bearing balls and the inside of motors and gearboxes are not modelled, and the lead screw does not turn.
 
 ## Sizes that match the simulation
 | | |

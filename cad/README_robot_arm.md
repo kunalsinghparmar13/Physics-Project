@@ -29,4 +29,4 @@ Wrist position, with a = j2 and b = j2 + j3: reach = 300 sin a + 360 cos b, heig
     Blender -b cad/robot_arm.blend --python cad/robot_arm_deliver.py -- stills full_arm,hand_open
 
 ## Limits
-Motor torque and strength were not calculated. No wires, screw threads, bearing balls or gear teeth. Cords follow preset shapes for each grip value.
+Motor torque and the strength of the main parts are estimated in [docs/torque_and_strength.md](../docs/torque_and_strength.md). The shoulder motor and its 8 mm shaft are too small for the arm at full stretch. No wires, screw threads, bearing balls or gear teeth. Cords follow preset shapes for each grip value.
