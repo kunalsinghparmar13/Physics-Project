@@ -37,17 +37,17 @@ function meshes(l){const mm=p=>p.map(([r,z])=>[r/1e3,z/1e3]);if(l.kind=='cyl')re
  if(l.kind=='bucket'){const move=(v,f)=>{const o=[];for(let i=0;i<v.length;i+=6)o.push(...f(v.slice(i,i+3),1),...f(v.slice(i+3,i+6),0));return o},b=l.barR,h=l.half,wire=s=>move(lathe([[.0012,l.rim-.006],[.0012,l.bar]],12),([x,y,z],k)=>[x,y+k*s*l.wire,z]);
   return[[C.blue,lathe([[0,0],[.042,0],[.044,.002],[.049,l.rim-.003],[.05,l.rim-.003],[.05,l.rim],[.0475,l.rim],[.047,l.rim-.008]]),0],[C.card,lathe([[.0472,l.rim-.009],[.02,l.rim-.006],[0,l.rim-.005]]),0],[C.steel,[...wire(1),...wire(-1)],1],[C.black,move(lathe([[0,-h],[b-.001,-h],[b,.001-h],[b,h-.001],[b-.001,h],[0,h]]),([x,y,z],k)=>[x,z,k*l.bar-y]),0]]}
  return[[C.card,brick(l.a,l.b,0,l.h),0],[C.tape,brick(l.a+.0002,.005,-.0002,l.h+.0002),0]]}
-// Menu and state shared by both pages. spots = [start, other], each [x, y, turn of a box in radians]. actions: pick, place, both, clear.
+// Menu and state shared by both pages. spots = [start, other], each [x, y, turn of a box in radians]. actions: pick, place (other ring), here (straight down), both, clear.
 export function loadMenu({box,arm,gl,spots,actions}){
  const S={load:null,m:null,held:false,rel:null,v:0,yaw:0,spots,msg:''},vao=d=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);for(const i of[0,1]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12)}return{v,n:d.length/6}};
  for(const l of LOADS[arm])l.draw=meshes(l).map(([c,d,metal])=>({...vao(d),c,metal}));
  const ring=vao(lathe([[.036,0],[.036,.0012],[.032,.0012],[.032,0]],64));
- box.innerHTML='<label for=load>Load</label> <select id=load></select> <button data-a=both>Pick and drop</button><button data-a=pick>Pick up</button><button data-a=place>Drop at the other ring</button><div id=linfo role=status></div>';
- const sel=box.querySelector('select'),info=box.querySelector('#linfo'),B=[...box.querySelectorAll('button')];
+ box.innerHTML='<label for=load>Load</label> <select id=load></select> <button data-a=both>Pick and drop</button><button data-a=pick>Pick up</button><div id=linfo role=status></div><div id=drop role=group aria-label="Drop the load" hidden><b></b><button data-a=place></button><button data-a=here>Drop here</button></div>';
+ const sel=box.querySelector('select'),info=box.querySelector('#linfo'),drop=box.querySelector('#drop'),B=[...box.querySelectorAll('button')];
  sel.add(new Option('No load',''));LOADS[arm].forEach((l,i)=>sel.add(new Option(`${l.name} (${l.kg*1000} g)`,i)));
  const pts=()=>S.load?.spots||spots; // a load may stand on rings of its own
  S.put=(x,y,z=0,yaw=0)=>{S.m=upright(x,y,z,yaw);S.held=false;S.v=0};
- S.choose=i=>{actions.clear();S.msg='';S.lost=null;S.slipping=false;S.load=i===''?null:LOADS[arm][i];sel.value=i;S.held=false;S.from=null;if(S.load)S.put(pts()[0][0],pts()[0][1],0,pts()[0][2]||0);S.show(false)};
+ S.choose=i=>{actions.clear();S.aim=null;S.msg='';S.lost=null;S.slipping=false;S.load=i===''?null:LOADS[arm][i];sel.value=i;S.held=false;S.from=null;if(S.load)S.put(pts()[0][0],pts()[0][1],0,pts()[0][2]||0);S.show(false)};
  S.hold=hand=>{S.time=0;S.slipping=S.landed=false;S.rel=mul(inv(hand),S.m);S.held=true;S.v=0;S.msg=''};
  // power = {use, peak}: grip force the motor keeps up / gives for a moment, divided by the force this load needs.
  // Below 1 the load slides down through the grip, held back only by what friction is left. Returns true while it slides.
@@ -61,26 +61,38 @@ export function loadMenu({box,arm,gl,spots,actions}){
  S.other=()=>{const d=p=>Math.hypot(S.m[12]-p[0],S.m[13]-p[1]);return S.from&&S.held?(S.from==pts()[0]?pts()[1]:pts()[0]):d(pts()[0])<d(pts()[1])?pts()[1]:pts()[0]};
  S.rings=()=>pts();
  S.near=()=>{const d=p=>Math.hypot(S.m[12]-p[0],S.m[13]-p[1]);return d(pts()[0])<d(pts()[1])?pts()[0]:pts()[1]};
- S.draw=(set)=>{if(!S.load)return;for(const[p,c]of[[pts()[0],C.blue],[pts()[1],C.green]]){set(upright(p[0],p[1],0),c,0);gl.bindVertexArray(ring.v);gl.drawArrays(gl.TRIANGLES,0,ring.n)}for(const d of S.load.draw){set(S.m,d.c,d.metal);gl.bindVertexArray(d.v);gl.drawArrays(gl.TRIANGLES,0,d.n)}};
- let shown='';S.show=busy=>{const l=S.load;B[0].disabled=!l||busy||S.held;B[1].disabled=!l||busy||S.held;B[2].disabled=!l||busy||!S.held;
+ S.draw=(set)=>{if(!S.load)return;if(S.aim){const m=upright(S.aim[0],S.aim[1],.0006);for(let i=0;i<8;i++)m[i]*=.5;set(m,C.orange,0);gl.bindVertexArray(ring.v);gl.drawArrays(gl.TRIANGLES,0,ring.n)}for(const[p,c]of[[pts()[0],C.blue],[pts()[1],C.green]]){set(upright(p[0],p[1],0),c,0);gl.bindVertexArray(ring.v);gl.drawArrays(gl.TRIANGLES,0,ring.n)}for(const d of S.load.draw){set(S.m,d.c,d.metal);gl.bindVertexArray(d.v);gl.drawArrays(gl.TRIANGLES,0,d.n)}};
+ let shown='';S.show=busy=>{const l=S.load;B[0].disabled=!l||busy||S.held;B[1].disabled=!l||busy||S.held;
+  // the drop choices appear only once the load is held and the grip is strong enough to keep it
+  const ready=!!l&&S.held&&!busy&&!S.slipping&&(window.T?.power(l)?.use??1)>=1;if(drop.hidden==ready){drop.hidden=!ready;if(ready){drop.firstChild.textContent=`Gripped: ${l.name.split(',')[0]}. Where should it go?`;B[2].textContent=`Drop at the ${S.other()==pts()[0]?'blue':'green'} ring`}}
   const n=l&&l.kg*9.81,t=l?`${S.slipping&&S.held?'Slipping':S.held?'Holding':'On the floor'}: ${l.name}, ${l.size}. Weight ${n.toFixed(n<.1?3:2)} N.${S.msg||l.note?' '+(S.msg||l.note):''}`:'Choose a load. It appears on the blue ring.';if(t!=shown)info.textContent=shown=t};
  sel.onchange=()=>S.choose(sel.value);for(const b of B)b.onclick=()=>{S.msg='';actions[b.dataset.a]()};return S}
 export const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o};
-// "By hand" sliders for both arms: turn (degrees), reach (mm), height above the picking position (mm), grip (0 to 1).
-// v holds the exact values; the sliders show them. off() is called when another control takes over.
-export function handPanel({box,L,top,range,turn,onChange,onToggle}){
- const K={a:['Turn',...turn,.5,'°'],r:['Reach',...range,1,' mm'],z:['Height',0,top,1,' mm'],g:['Grip',0,1,.01,'']},P={on:false,v:{a:0,r:range[0],z:top,g:0},top,done:false},I={},O={};
- const b=document.createElement('button'),d=document.createElement('div');b.textContent='By hand';b.id='hand';b.setAttribute('aria-pressed',false);d.id='byhand';d.hidden=true;
- for(const k in K){const[n,lo,hi,st]=K[k],l=document.createElement('label'),i=I[k]=document.createElement('input'),o=O[k]=document.createElement('output');l.textContent=n;l.htmlFor=i.id='hand-'+k;Object.assign(i,{type:'range',min:lo,max:hi,step:st});o.htmlFor=i.id;d.append(l,i,o);i.oninput=()=>{P.v[k]=+i.value;P.write();onChange()}}
- const h=document.createElement('p');h.setAttribute('role','status');d.prepend(h);box.querySelector('#linfo').before(b);box.append(d);
- P.write=()=>{for(const k in K){I[k].value=P.v[k];O[k].value=k=='g'?Math.round(P.v.g*100)+'%':Math.round(P.v[k]*(k=='a'?2:1))/(k=='a'?2:1)+K[k][4]}};
- P.set=v=>{Object.assign(P.v,v);P.write()};P.limits=(lo,hi,t)=>{I.r.min=Math.ceil(lo);I.r.max=Math.floor(hi);I.z.max=P.top=t;P.write()};
- const turnOn=on=>{if(P.on==on)return;P.on=on;d.hidden=!on;b.setAttribute('aria-pressed',on);P.done=false;onToggle(on)};b.onclick=()=>turnOn(!P.on);P.off=()=>turnOn(false);
- const polar=p=>[Math.atan2(p[1],p[0])*180/Math.PI,Math.hypot(p[0],p[1])*1000],at=(a,r)=>[r/1000*Math.cos(a*Math.PI/180),r/1000*Math.sin(a*Math.PI/180)];
- // where the grip should go; within 10 mm of the load or a ring it lines up exactly
- P.aim=()=>{const p=at(P.v.a,P.v.r);for(const q of L.held?L.rings():[[L.m[12],L.m[13]]])if(Math.hypot(p[0]-q[0],p[1]-q[1])<.01)return[...polar(q),true];return[P.v.a,P.v.r,false]};
- let was=false,said='';
- P.show=busy=>{b.disabled=!L.load||busy&&!P.on;for(const k in I)I[k].disabled=busy;if(!P.on||!L.load)return;if(was&&!L.held)P.done=true;if(L.held)P.done=false;was=L.held;const{z,g}=P.v,low=z<2;if(P.done&&z>P.top*.6)P.done=false;
-  const[a,r]=polar(L.held?L.other():[L.m[12],L.m[13]]),on=P.aim()[2]&&Math.hypot(...at(P.v.a,P.v.r).map((v,i)=>v-at(a,r)[i]))<.01,to=`Set Turn to ${Math.round(a*2)/2}° and Reach to ${Math.round(r)} mm`;
-  const t=busy?'Wait until the arm stops.':P.done?'It is down. Move Height up.':L.held?on?low?'Move Grip to 0 to let go.':'Above the other ring. Move Height to 0.':z<P.top*.6?'Holding the load. Move Height up.':to+' for the other ring.':g>.05&&!(on&&low)?'Move Grip to 0 first.':!on?z<P.top*.6?'Move Height up first.':to+' to line up with the load.':low?'Move Grip to 100% to hold the load.':'Lined up with the load. Move Height to 0.';if(t!=said)h.textContent=said=t};
- return P}
+// Camera control while a load is chosen, the same for both arms and both modes. The hand steers a point over the floor;
+// closing the hand near the load picks it up, opening it puts the load down. Height and exact lining up are automatic.
+// aim(move, mode) -> [x, y]; diff(from, to) -> [right, forward] in metres; move/pick/place drive the arm; busy() while it works.
+const SNAP=.07;
+export function handLoad({L,aim,diff,move,pick,place,busy}){
+ let load=null,closed=false,armed=false,grip=false,t0=0,doing='',last=null;
+ const steer=(d,now=performance.now())=>{
+  if(L.load!==load){load=L.load;closed=armed=grip=false;t0=0;last=null}
+  const five=load.kind=='bucket',h=d.hand,name=load.name.split(',')[0].replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()),close=five?'Make a fist':'Pinch or make a fist';
+  if(h){const b=(h.bends[1]+h.bends[2]+h.bends[3]+h.bends[4])/4,c=b>(closed?.4:.6)||!five&&h.pinch; // a short flicker is ignored
+   if(c==closed)t0=0;else if(!t0)t0=now;else if(now-t0>(c?150:400)){closed=c;t0=0}}
+  if(!closed)armed=true;
+  const m=d.mode=='palm'?h?.move:d.arm?.move;if(!m)return'';
+  if(busy()){L.aim=null;return doing||'The arm is moving. Keep your hand in the picture.'}
+  doing='';let p=aim(m,d.mode);const far=q=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+  const zone=q=>far(q)<(last&&Math.hypot(last[0]-q[0],last[1]-q[1])<.005?SNAP+.025:SNAP),here=[L.m[12],L.m[13]],spot=L.held?L.rings().find(zone):zone(here)&&here,free=p;last=spot||null; // a little wider to leave than to enter
+  if(spot)p=[spot[0],spot[1]];L.aim=p;
+  if(!L.held){grip=false;
+   if(closed&&armed&&spot){armed=false;grip=true;L.aim=null;L.msg='';doing=`Picking up the ${name}. Keep your hand closed.`;pick();return doing}
+   move(p);const slipped=/^It (slipped|fell)/.test(L.msg)?L.msg+' ':'';
+   if(closed&&!armed)return slipped+'Open your hand first.';
+   if(spot)return slipped+`Over the ${name}. ${close} to pick it up.`;
+   const[r,f]=diff(free,[L.m[12],L.m[13]]),w=[];if(Math.abs(r)>.03)w.push(r>0?'right':'left');if(Math.abs(f)>.03)w.push(f>0?'forward':'back');return slipped+`Move your hand ${w.join(' and ')} to reach the ${name}.`}
+  if(closed)grip=true;
+  if(grip&&!closed){grip=false;L.aim=null;L.msg='';doing=`Putting the ${name} down.`;place(p);return doing}
+  move(p);
+  return!grip?(L.msg?L.msg+' ':'')+'Close your hand, then open it where you want to drop the load.':spot?`Over the ${spot==L.rings()[0]?'blue':'green'} ring. Open your hand to drop it.`:'Holding it. Move to a ring, or open your hand to put it down here.'};
+ steer.reset=()=>{load=null};return steer}

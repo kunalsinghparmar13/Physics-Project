@@ -1,6 +1,6 @@
 // Laptop camera -> gestures.py. The camera starts only when the button is pressed. Pictures go to the
-// local server at localhost, are read there and are not saved.
-export function cameraControl({button, modes, box, arm, onStart, onStop, onTarget}) {
+// local server at localhost, are read there and are not saved. load() is the chosen load: then the hand picks and drops it.
+export function cameraControl({button, modes, box, arm, onStart, onStop, onTarget, load = () => null}) {
   let stream = null, run = 0, mode = 'palm';
   const pick = [['palm', '1. Palm mode'], ['arm', '2. Full-arm mode']].map(([m, n]) => {
     const b = document.createElement('button'); b.textContent = n; b.onclick = () => { mode = m; show(); }; modes.append(b); return [m, b]; });
@@ -13,7 +13,9 @@ export function cameraControl({button, modes, box, arm, onStart, onStop, onTarge
   again.textContent = 'Set start position'; again.onclick = () => { again.blur(); fetch('/camera/start', {method: 'POST', body: ''}); }; modes.append(again);
   help.style.cssText = 'border-collapse:collapse;margin:4px 0 10px;font-size:14px'; modes.after(help);
   const show = () => { list(); marks(); };
-  const list = () => { help.innerHTML = '<tr><th style="text-align:left;padding:2px 18px 2px 0">You do</th><th style="text-align:left">Robot does</th></tr>' + [...HELP[mode], ...(arm == 'new' ? [['Bend a finger', 'the same finger bends']] : []), ['Pinch' + (arm == 'new' ? '' : ' or fist'), arm == 'new' ? 'thumb and index pinch' : 'gripper closes']].map(r => `<tr><td style="padding:2px 18px 2px 0">${r[0]}</td><td>${r[1]}</td></tr>`).join(''); };
+  const LOAD = l => [[mode == 'palm' ? 'Palm left or right' : 'Swing your arm left or right', 'arm moves left or right'], [mode == 'palm' ? 'Palm forward (to the camera) or back' : 'Stretch your arm forward or pull it back', 'arm reaches out or pulls back'],
+    [l.kind == 'bucket' ? 'Make a fist over the load' : 'Pinch or make a fist over the load', 'goes down, grips it and lifts it'], ['Keep your hand closed and move', 'carries the load'], ['Open your hand', 'puts the load down']];
+  const list = () => { help.innerHTML = '<tr><th style="text-align:left;padding:2px 18px 2px 0">You do</th><th style="text-align:left">Robot does</th></tr>' + (load() ? LOAD(load()) : [...HELP[mode], ...(arm == 'new' ? [['Bend a finger', 'the same finger bends']] : []), ['Pinch' + (arm == 'new' ? '' : ' or fist'), arm == 'new' ? 'thumb and index pinch' : 'gripper closes']]).map(r => `<tr><td style="padding:2px 18px 2px 0">${r[0]}</td><td>${r[1]}</td></tr>`).join(''); };
   const marks = () => pick.forEach(([m, b]) => b.setAttribute('aria-pressed', m == mode)); show();
   const FINGERS = [['Thumb', '#f59e0b', [0, 1, 2, 3, 4]], ['Index', '#22c55e', [0, 5, 6, 7, 8]], ['Middle', '#38bdf8', [9, 10, 11, 12]], ['Ring', '#a78bfa', [13, 14, 15, 16]], ['Little', '#f472b6', [0, 17, 18, 19, 20]]];
   const line = (pts, colour, width) => { c.strokeStyle = c.fillStyle = colour; c.lineWidth = width; c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * view.width, y * 480)); c.stroke(); for (const [x, y] of pts) { c.beginPath(); c.arc(x * view.width, y * 480, width + 1, 0, 7); c.fill(); } };
@@ -52,7 +54,7 @@ export function cameraControl({button, modes, box, arm, onStart, onStop, onTarge
         if (shot.width != W) { shot.width = view.width = W; }
         g.setTransform(-1, 0, 0, 1, W, 0); g.drawImage(video, (w - W * k) / 2, (h - 480 * k) / 2, W * k, 480 * k, 0, 0, W, 480);
         const jpg = await new Promise(r => shot.toBlob(r, 'image/jpeg', .9));
-        let d, sent; try { d = await fetch(`/camera/frame?arm=${arm}&mode=${sent = mode}`, {method: 'POST', body: jpg}).then(r => r.json()); } catch { d = {error: 'the local server stopped'}; }
+        let d, sent; try { d = await fetch(`/camera/frame?arm=${arm}&mode=${sent = mode}&load=${load() ? 1 : ''}`, {method: 'POST', body: jpg}).then(r => r.json()); } catch { d = {error: 'the local server stopped'}; }
         if (me != run) return;
         if (sent != mode) continue;
         if (d.error) { stop('Hand tracking stopped: ' + d.error); return; }
@@ -71,11 +73,11 @@ export function cameraControl({button, modes, box, arm, onStart, onStop, onTarge
         else if (mode == 'arm' && arm == 'new' ? !d.arm.parts : !m) text.textContent = mode == 'palm' ? 'Hold your open palm still for a second, about 50 cm from the camera.' : 'Hold your open palm to the camera for a second, with your shoulder, elbow and fingers in the picture.';
         else if (mode == 'arm' && arm == 'new' && d.arm.parts) { const p = d.arm.parts, g = v => Math.abs(Math.round(v)) + '°'; text.textContent = `Shoulder: swing ${g(p.swing)} ${p.swing < 0 ? 'left' : 'right'}, raised ${g(p.lift)}. Elbow: forearm ${g(p.slope)} ${p.slope < 0 ? 'below' : 'above'} level. Wrist: ${g(p.lean)} ${p.lean < 0 ? 'back' : 'forward'}. ` + (said || d.hint); }
         else text.textContent = `${mode == 'palm' ? 'Palm' : 'Arm'} ${way(m[0], 'right', 'left')}, ${way(m[1], 'up', 'down')}, ${way(m[2], 'forward', 'back')}. ` + (said || d.hint);
-        if (d.ok) onTarget?.(d);
+        if (d.ok) { const say = onTarget?.(d); if (say) text.textContent = say; }
         await new Promise(r => setTimeout(r, 5));
       }
     }
   }
   button.onclick = () => { if (button.getAttribute('aria-pressed') == 'true') stop(); else start(); };
-  return {stop, on: () => button.getAttribute('aria-pressed') == 'true'};
+  return {stop, refresh: list, on: () => button.getAttribute('aria-pressed') == 'true'};
 }

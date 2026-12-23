@@ -5,7 +5,7 @@ nav a,button{display:inline-block;font:inherit;padding:7px 12px;margin:0 6px 8px
 nav a[aria-current],button[aria-pressed=true]{background:#1f2937;color:#fff}
 canvas{display:block;width:100%;height:min(62vh,640px);border:1px solid #cbd5e1;border-radius:8px;touch-action:none;cursor:crosshair}
 #stage{position:relative}#eye{position:absolute;left:10px;top:10px;width:min(38%,300px);font-size:13px;pointer-events:none}
-#loads{margin:10px 0 2px}#loads select{font:inherit;padding:6px 8px;margin:0 6px 8px 4px;border:1px solid #94a3b8;border-radius:6px;background:#fff;color:inherit}#loads label{display:inline}button:disabled{opacity:.45;cursor:default}#byhand:not([hidden]){display:grid;grid-template-columns:4em minmax(120px,340px) 5em;gap:6px 12px;align-items:center;margin-top:10px}#byhand input{width:100%;margin:0}#byhand label{display:inline}#byhand output{font-variant-numeric:tabular-nums}#byhand p{grid-column:1/-1;margin:2px 0;font-weight:600}#fail:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0;padding:10px 12px;border:1px solid #166534;border-radius:8px;background:#f0fdf4;color:#14532d}#fail.bad{border-color:#b91c1c;background:#fef2f2;color:#7f1d1d}#fail span{flex:1 1 260px}#fail button{margin:0}#fail button[hidden]{display:none}#power{margin-top:10px}#power label{display:inline}#power input{width:min(300px,45vw);vertical-align:middle}#power output{margin-left:8px;font-variant-numeric:tabular-nums}#needs{min-height:1.4em}#needs.ok{color:#166534}#needs.bad{color:#b91c1c}#torque{margin:6px 0 12px}#torque summary{cursor:pointer;font-weight:600;padding:6px 0}#torque label{display:inline}#torque input[type=range]{width:170px;vertical-align:middle}#torque output{margin-left:8px;font-variant-numeric:tabular-nums}#torque .wide{overflow-x:auto}#torque table{border-collapse:collapse;font-variant-numeric:tabular-nums}#torque th,#torque td{text-align:right;padding:5px 12px 5px 0;border-bottom:1px solid #cbd5e1;vertical-align:top;white-space:nowrap}#torque th:first-child{text-align:left;white-space:normal;min-width:150px}#torque small{display:block;font-weight:400;color:#475569}#torque .ok{color:#166534;font-weight:600}#torque .bad{color:#b91c1c;font-weight:600}#torque p{margin:8px 0;max-width:75ch}#torque .note{font-size:13px;color:#475569}#linfo{font-variant-numeric:tabular-nums}
+#loads{margin:10px 0 2px}#loads select{font:inherit;padding:6px 8px;margin:0 6px 8px 4px;border:1px solid #94a3b8;border-radius:6px;background:#fff;color:inherit}#loads label{display:inline}button:disabled{opacity:.45;cursor:default}#drop:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:10px 12px;border:1px solid #166534;border-radius:8px;background:#f0fdf4;color:#14532d}#drop b{flex:1 1 100%}#drop button{margin:0}#fail:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0;padding:10px 12px;border:1px solid #166534;border-radius:8px;background:#f0fdf4;color:#14532d}#fail.bad{border-color:#b91c1c;background:#fef2f2;color:#7f1d1d}#fail span{flex:1 1 260px}#fail button{margin:0}#fail button[hidden]{display:none}#power{margin-top:10px}#power label{display:inline}#power input{width:min(300px,45vw);vertical-align:middle}#power output{margin-left:8px;font-variant-numeric:tabular-nums}#needs{min-height:1.4em}#needs.ok{color:#166534}#needs.bad{color:#b91c1c}#torque{margin:6px 0 12px}#torque summary{cursor:pointer;font-weight:600;padding:6px 0}#torque label{display:inline}#torque input[type=range]{width:170px;vertical-align:middle}#torque output{margin-left:8px;font-variant-numeric:tabular-nums}#torque .wide{overflow-x:auto}#torque table{border-collapse:collapse;font-variant-numeric:tabular-nums}#torque th,#torque td{text-align:right;padding:5px 12px 5px 0;border-bottom:1px solid #cbd5e1;vertical-align:top;white-space:nowrap}#torque th:first-child{text-align:left;white-space:normal;min-width:150px}#torque small{display:block;font-weight:400;color:#475569}#torque .ok{color:#166534;font-weight:600}#torque .bad{color:#b91c1c;font-weight:600}#torque p{margin:8px 0;max-width:75ch}#torque .note{font-size:13px;color:#475569}#linfo{font-variant-numeric:tabular-nums}
 #info{margin:10px 0 4px;font-variant-numeric:tabular-nums}#warn{color:#b91c1c;font-weight:600;min-height:1.4em}
 </style>
 <nav><a href="/" aria-current=page>SCARA (team code)</a><a href="/arm">New robot arm (3D)</a></nav>
@@ -14,12 +14,12 @@ canvas{display:block;width:100%;height:min(62vh,640px);border:1px solid #cbd5e1;
 <div id=loads></div><button id=auto aria-pressed=false>Start auto demo</button><button id=top aria-pressed=false>View from above</button><button id=cov aria-pressed=false>Covers off</button><button id=cam aria-pressed=false>Use my camera</button><span id=modes></span>
 <div id=torque></div>
 <p>Move the mouse over the picture to move the arm. Hold the left button to close the gripper. Drag with the right button to look around, scroll to zoom.<br>
-<b>Load:</b> choose one, then press Pick and drop. Or press By hand and use its sliders. Or use the mouse: hold the left button on the load to pick it up, move, and let go to put it down.<br>
+<b>Load:</b> choose one, then press Pick and drop. Or press Pick up; once the gripper holds it, the drop buttons appear. Or use the mouse: hold the left button on the load to pick it up, move, and let go to put it down. With the camera on, close your hand over the load to pick it up and open it to put it down.<br>
 <b>Camera:</b> choose a mode, press Use my camera and hold your open palm still for a second. The table shows which movement does what. <b>Set start position</b> learns it again.<br>
 Link 1 is 300 mm, link 2 (under the white hood) is 200 mm. The red ring is the target. Covers off shows the motors and bearings.</p>
 <script type=module>
 import{cameraControl}from'/web/camera.js';
-import{handPanel,loadMenu,dist,inv,upright}from'/web/load.js';
+import{handLoad,loadMenu,dist,inv,upright}from'/web/load.js';
 import{torquePanel}from'/web/torque.js';
 const D=Math.PI/180,$=i=>document.getElementById(i),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 let M,st={theta1:90,theta2:0,target:[0,.3],tip:[0,.5],closed:false,clamped:false},cur={t1:90,t2:0,z:0,f:[0]},down40=0,cover=true,last=0,live=true;
@@ -66,7 +66,7 @@ function seen(z=cur.z,g=cur.f[0]){const q=pose({...cur,z})[node('J3_Quill')],m=m
 // the load as a disc against the two jaws: how far it must move to be clear
 function shove(s){const r=wide(L.load);let best=[0,0];for(const k of[-1,1]){const a=k>0?s.half:-s.half-.031,b=a+.031,px=lim(s.x,a,b),py=lim(s.y,-.0112,.0112);let dx=s.x-px,dy=s.y-py,d=Math.hypot(dx,dy);if(d>=r)continue;
   if(d<1e-7){const o=[[a-r-s.x,0],[b+r-s.x,0],[0,-.0112-r-s.y],[0,.0112+r-s.y]];best=o.reduce((p,c)=>Math.hypot(...c)<Math.hypot(...p)?c:p)}else best=[best[0]+dx/d*(r-d),best[1]+dy/d*(r-d)]}return best}
-function loadStep(dt,shut){const l=L.load;let z=eye.on()?down40:zw;if(l&&L.held)z=Math.max(z,zGrab);let nz=cur.z+lim(z-cur.z,-.08*dt,.08*dt),g=cur.f[0]+lim(shut-cur.f[0],-3*dt,3*dt);
+function loadStep(dt,shut){const l=L.load;let z=eye.on()&&!l?down40:zw;if(l&&L.held)z=Math.max(z,zGrab);let nz=cur.z+lim(z-cur.z,-.08*dt,.08*dt),g=cur.f[0]+lim(shut-cur.f[0],-3*dt,3*dt);
  if(!l){cur.z=nz;cur.f=[g];return}
  if(L.held){g=Math.min(g,gap);cur.z=nz;cur.f=[g];L.follow(pose(cur)[node('J3_Quill')]);if(g<gap-.02){L.drop();return}
   const q=pose(cur)[node('J3_Quill')];if(L.slip(q,window.T?.power(l),dt)&&(L.landed||seen().lap<.003))lost();return}
@@ -88,13 +88,12 @@ function*pick(){const p=[L.m[12],L.m[13]];if(!(yield*go(p)))return false;zw=-.04
 function*place(p){if(Math.hypot(...p)<.145+wide(L.load)*1.5){L.msg='Too close to the base to put it down. Move further out.';return false}if(!(yield*go(p)))return false;zw=-.04;while(cur.z>zGrab+.0004)yield;for(let i=0;i<6;i++)yield;keep=false;while(cur.f[0]>.02)yield;zw=0;while(cur.z<-.0005)yield;return true}
 function*both(){if(yield*pick())yield*place(L.other())}
 function*mouse(){if((yield*pick())&&!down)yield*place(tcp())}
-const begin=j=>{if(!L.load||job)return;stop();if(eye.on())eye.stop();job=j};
-const L=loadMenu({box:$('loads'),arm:'scara',gl,spots:[[.25,.2],[-.25,.25]],actions:{pick:()=>begin(pick()),place:()=>begin(place(L.other())),both:()=>begin(both()),clear:()=>{job=null;keep=false;zw=0;by?.set({z:40,g:0})}}});window.L=L;
-// by hand: the sliders give the target point, the height and the grip; the team's code still works out the angles
-var by=handPanel({box:$('loads'),L,top:40,range:[170,495],turn:[-85,175],onChange:()=>{L.msg=''},onToggle:on=>{if(on){stop();if(eye.on())eye.stop();bySync()}else{keep=L.held;zw=0;sent=null}}});window.by=by;
-let sent=null;
-function bySync(){const p=tcp();by.set({a:Math.atan2(p[1],p[0])*180/Math.PI,r:Math.hypot(...p)*1000,z:(cur.z+.04)*1000,g:L.held?1:0});sent=null}
-function byHand(){if(!by.on)return;if(!L.load)return by.off();if(job)return bySync();const[a,r]=by.aim(),x=r/1000*Math.cos(a*Math.PI/180),y=r/1000*Math.sin(a*Math.PI/180);zw=by.v.z/1000-.04;if(!sent||Math.hypot(sent[0]-x,sent[1]-y)>1e-5){sent=[x,y];send(x,y,false)}}
+const begin=j=>{if(!L.load||job)return;stop();job=j};
+const L=loadMenu({box:$('loads'),arm:'scara',gl,spots:[[.25,.2],[-.25,.25]],actions:{pick:()=>begin(pick()),place:()=>begin(place(L.other())),here:()=>begin(place(tcp())),both:()=>begin(both()),clear:()=>{job=null;keep=false;zw=0}}});window.L=L;
+// camera with a load: the start position is between the rings; palm 1 cm = 20 mm, whole arm 1 cm = 12 mm
+const steer=handLoad({L,busy:()=>!!job,pick:()=>begin(pick()),place:p=>begin(place(p)),move:p=>send(p[0],p[1],false),diff:(p,q)=>[q[0]-p[0],q[1]-p[1]],
+ aim:(m,mode)=>{const k=mode=='palm'?.02:.012,x=lim(k*m[0],-.45,.45),y=lim(.225+k*m[2],-.1,.45),r=Math.hypot(x,y)||1,s=lim(r,.19,.49)/r;return[x*s,y*s]}});window.steer=steer;
+let seenLoad=null;
 function draw(){W=pose(cur);const v=view(),q=W[M.nodes.findIndex(n=>n.name=='J3_Quill')],tz=q[14]+M.tcp[2];gl.viewport(0,0,v.w,v.h);gl.clearColor(.56,.62,.69,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.uniformMatrix4fv(uV,false,v.V);gl.uniform3fv(uE,v.E);
  const strip=(o,g,m,c=[0,0,0])=>{gl.uniform1f(uG,g);gl.uniformMatrix4fv(uM,false,m);gl.uniform3fv(uC,c);gl.bindVertexArray(o.v);gl.vertexAttrib3f(1,0,0,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,o.n)};
  strip(floor,1,put(0,0,0));for(const r of reach)strip(r,2,put(0,0,.001),[.86,.9,.95]);strip(mark,2,put(st.target[0],st.target[1],tz),[.86,.05,.05]);strip(mark,2,put(st.target[0],st.target[1],.002),[.86,.05,.05]);gl.uniform1f(uG,0);
@@ -103,7 +102,7 @@ function draw(){W=pose(cur);const v=view(),q=W[M.nodes.findIndex(n=>n.name=='J3_
 // the angles come from the team's simulation, which already limits the joint speed
 async function poll(){for(;;){try{const s=await fetch('/state').then(r=>r.json());if('theta1' in s)st=s;live=true}catch{live=false;await new Promise(r=>setTimeout(r,500))}await new Promise(r=>setTimeout(r,20))}}
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;const e=1-Math.exp(-dt*25);cur.t1+=(st.theta1-cur.t1)*e;cur.t2+=(st.theta2-cur.t2)*e;
- if(eye.on()&&st.closed)keep=false;if(job&&job.next().done)job=null;byHand();loadStep(dt,by.on&&!job?by.v.g:keep||st.closed&&!job?1:0);by.show(!!job);L.show(!!job);draw();window.T?.show(L.load,L.held,W);
+ if(eye.on()&&st.closed)keep=false;if(job&&job.next().done)job=null;loadStep(dt,keep||st.closed&&!job?1:0);L.show(!!job);if(L.load!==seenLoad){seenLoad=L.load;eye.refresh()}draw();window.T?.show(L.load,L.held,W);
  $('info').textContent=`Shoulder ${st.theta1.toFixed(1)}°, elbow ${st.theta2.toFixed(1)}°. Tip at x ${(st.tip[0]*1000).toFixed(0)}, y ${(st.tip[1]*1000).toFixed(0)} mm. Gripper ${L.held?'holding the load':cur.f[0]>.5?'closed':'open'}${cur.z<-.0005?`, lowered ${(-cur.z*1000).toFixed(0)} mm`:''}.`;
  $('warn').textContent=live?st.clamped?'The target is out of reach, so the arm goes as near as it can.':'':'The simulation has stopped. Start sim_browser.py again.';requestAnimationFrame(frame)}
 let next=null,busy=false,down=false,t0=0,look=null;
@@ -112,15 +111,15 @@ async function send(x,y,d){next=[400+700*x,560-700*y,d];if(busy)return;busy=true
 function spot(e,h=.0895){const r=$('c').getBoundingClientRect(),v=view(),a=((e.clientX-r.left)/r.width*2-1)/(v.f*v.k),b=(1-(e.clientY-r.top)/r.height*2)/v.f,d=[0,1,2].map(i=>v.x[i]*a+v.y[i]*b-v.z[i]);if(d[2]>-.02)return null;const s=(h-v.E[2])/d[2];return[v.E[0]+d[0]*s,v.E[1]+d[1]*s]}
 const at=e=>{const p=M&&!job&&spot(e);if(p)send(p[0],p[1],down)};
 function stop(){t0=0;$('auto').textContent='Start auto demo';$('auto').setAttribute('aria-pressed',false)}
-const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'scara',onStart:()=>{by.off();stop();job=null;zw=0;down40=0},onTarget:d=>{const m=d.mode=='palm'?d.hand?.move:d.arm?.move,k=d.mode=='palm'?5:12;if(m)down40=-.04*lim((k-m[1])/(2*k),0,1);}});
+const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'scara',load:()=>L.load,onStop:()=>{L.aim=null},onStart:()=>{steer.reset();stop();job=null;zw=0;down40=0},onTarget:d=>{if(L.load)return steer(d);const m=d.mode=='palm'?d.hand?.move:d.arm?.move,k=d.mode=='palm'?5:12;if(m)down40=-.04*lim((k-m[1])/(2*k),0,1);}});
 const c=$('c');c.oncontextmenu=e=>e.preventDefault();
-c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(e.button){look=[e.clientX,e.clientY];return}if(eye.on()||by.on)return;stop();down=true;if(M&&L.load&&!L.held&&!job&&[0,.2,.4,.6,.8,1].some(k=>{const p=spot(e,k*L.load.h);return p&&Math.hypot(p[0]-L.m[12],p[1]-L.m[13])<wide(L.load)+.012})){L.msg='';job=mouse();return}at(e)};
-c.onpointermove=e=>{if(look){cam.az-=(e.clientX-look[0])*.4;cam.el=lim(cam.el+(e.clientY-look[1])*.4,2,89);look=[e.clientX,e.clientY];above(false);return}if(!t0&&!eye.on()&&!by.on)at(e)};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(e.button){look=[e.clientX,e.clientY];return}if(eye.on())return;stop();down=true;if(M&&L.load&&!L.held&&!job&&[0,.2,.4,.6,.8,1].some(k=>{const p=spot(e,k*L.load.h);return p&&Math.hypot(p[0]-L.m[12],p[1]-L.m[13])<wide(L.load)+.012})){L.msg='';job=mouse();return}at(e)};
+c.onpointermove=e=>{if(look){cam.az-=(e.clientX-look[0])*.4;cam.el=lim(cam.el+(e.clientY-look[1])*.4,2,89);look=[e.clientX,e.clientY];above(false);return}if(!t0&&!eye.on())at(e)};
 c.onpointerup=c.onpointercancel=e=>{look=null;if(down){down=false;at(e);if(L.held&&!job&&M){const p=spot(e);L.msg='';job=place(p&&st.clamped===false?p:tcp())}}};
 c.onwheel=e=>{e.preventDefault();cam.d=lim(cam.d*Math.exp(e.deltaY*.001),.5,5)};
 const above=on=>{$('top').setAttribute('aria-pressed',on)};$('top').onclick=()=>{const on=$('top').getAttribute('aria-pressed')!='true';above(on);cam={...(on?ABOVE:SIDE)}};
 $('cov').onclick=()=>{cover=!cover;$('cov').setAttribute('aria-pressed',!cover)};
-$('auto').onclick=()=>{if(t0){stop();return}by.off();if(eye.on())eye.stop();if(job||L.held)L.choose('');t0=performance.now();$('auto').textContent='Stop auto demo';$('auto').setAttribute('aria-pressed',true)};
+$('auto').onclick=()=>{if(t0){stop();return}if(eye.on())eye.stop();if(job||L.held)L.choose('');t0=performance.now();$('auto').textContent='Stop auto demo';$('auto').setAttribute('aria-pressed',true)};
 // pick at A, carry to B, release, return: x, y in metres, gripper closed
 const P=[[.25,.2,0],[.25,.2,1],[.1,.38,1],[-.25,.25,1],[-.25,.25,0],[0,.4,0],[.25,.2,0]];
 setInterval(()=>{if(!t0)return;const s=(performance.now()-t0)/1400%(P.length-1),i=Math.floor(s),f=Math.min(1,(s-i)*1.4),k=f*f*(3-2*f),a=P[i],b=P[i+1];send(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,!!(f<1?a[2]:b[2]))},40);

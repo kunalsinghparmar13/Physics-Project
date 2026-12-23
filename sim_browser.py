@@ -80,8 +80,9 @@ def start_tracker():
         eyes["tracker"].reset()
 
 
-def see(jpg, arm, mode):
-    """One mirrored camera picture -> what the page needs; on the SCARA tab it also moves the team's simulation."""
+def see(jpg, arm, mode, load=""):
+    """One mirrored camera picture -> what the page needs; on the SCARA tab it also moves the team's simulation.
+    While a load is chosen (load=1) the page steers instead, because it lines the gripper up with the load."""
     import cv2
     import numpy as np
     if eyes["tracker"] is None:
@@ -90,7 +91,7 @@ def see(jpg, arm, mode):
     with eyes["lock"]:
         d = eyes["tracker"].update(rgb, mode)
     hand = d["hand"]
-    if arm == "scara":
+    if arm == "scara" and not load:
         if hand:
             mouse["down"] = bool(hand["pinch"] or sum(hand["bends"][1:]) / 4 > 0.6)
         move = (hand and hand["move"]) if mode == "palm" else (d["arm"] and d["arm"]["move"])
