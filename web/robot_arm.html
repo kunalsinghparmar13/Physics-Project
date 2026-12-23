@@ -110,7 +110,9 @@ function ikTilt(x,y,z){const r=Math.hypot(x,y),h=z-H,d=Math.hypot(r,h),al=Math.a
 // joints that bring the grip to the load standing at p
 // bucket: hand upright, handle 37 mm in front of the palm centre and 286 mm below the wrist
 const HOOK=()=>L.load.kind=='bucket',low=()=>HOOK()?436:LOWZ,high=()=>HOOK()?556:HIGHZ,open=()=>HOOK()?{f0:.4,f1:0,f2:0,f3:0,f4:0}:OPEN,shutFor=()=>HOOK()?{f0:.6,f1:.6,f2:1,f3:1,f4:1}:{f0:.6,f1:.6};
-function over(p,z){if(HOOK()){const f=-33.7,s=-2.56,R=Math.hypot(p[0],p[1])*1000,r=Math.sqrt(R*R-s*s)-f,a=Math.atan2(p[1],p[0])-Math.atan2(s,r+f);return ik(r*Math.cos(a),r*Math.sin(a),z)}
+// far out the hand cannot go as high: then as high as it can
+function over(p,z){for(let h=z;h>=low();h-=5){const q=overAt(p,h);if(q)return q}return overAt(p,low())}
+function overAt(p,z){if(HOOK()){const f=-33.7,s=-2.56,R=Math.hypot(p[0],p[1])*1000,r=Math.sqrt(R*R-s*s)-f,a=Math.atan2(p[1],p[0])-Math.atan2(s,r+f);return ik(r*Math.cos(a),r*Math.sin(a),z)}
  const[f,s]=gripAt().map(v=>v),R=Math.hypot(p[0],p[1])*1000,r=Math.sqrt(Math.max(0,R*R-s*s))-f,a=Math.atan2(p[1],p[0])-Math.atan2(s,r+f);return ikTilt(r*Math.cos(a),r*Math.sin(a),z)}
 let job=null,jdt=0;const fingers=q=>({f0:q.f0,f1:q.f1,f2:q.f2,f3:q.f3,f4:q.f4}),OPEN=all(.15);
 function*reachTo(q,f){route=[{...cur,...f,j2:Math.min(cur.j2,0),j3:Math.min(cur.j3,-10)},{...q,...f}];goal={...q,...f};for(let i=0;i<900&&(route.length||!near(cur,goal));i++)yield;return near(cur,q&&{...q,...f})}
@@ -128,7 +130,7 @@ const begin=j=>{if(!L.load||job)return;stop();msg=held='';route=[];job=j};
 const ring=a=>[.466*Math.cos(a*D),.466*Math.sin(a*D),a*D-Math.asin(35/466)];
 const L=loadMenu({box:$('loads'),arm:'arm',gl,spots:[ring(-25),ring(35)],actions:{pick:()=>begin(pick()),place:()=>begin(place(L.other())),here:()=>begin(place([L.m[12],L.m[13]])),both:()=>begin(both()),clear:()=>{if(job){job=null;route=[];goal={...cur}}}}});window.L=L;
 // how far out the load can stand
-let span=null;const spanOf=()=>{if(span?.l!==L.load){let lo=9e9,hi=0;for(let r=260;r<=600;r+=2)if(over([r/1000,0],low())&&over([r/1000,0],high())){lo=Math.min(lo,r);hi=r}span={l:L.load,lo:lo+2,hi:hi-2}}return span};
+let span=null;const spanOf=()=>{if(span?.l!==L.load){let lo=9e9,hi=0;for(let r=260;r<=600;r+=2)if(overAt([r/1000,0],low())&&overAt([r/1000,0],Math.min(high(),low()+60))){lo=Math.min(lo,r);hi=r}span={l:L.load,lo:lo+2,hi:hi-2}}return span};
 // Camera with a load. Away from the load the arm moves exactly as it does without one. Over the load, or while holding it, lowering the palm
 // (or pointing the forearm down) tilts the hand forward and takes it down to the floor; raising it goes back the same way.
 let sink=0,sinkT=0,off=[0,0],back=0;
@@ -144,8 +146,8 @@ const steer=handLoad({L,busy:()=>!!job,lower:mode=>mode=='palm'?'lower your palm
  // how far the user has gone down, 0 to 1; slow enough for every joint to keep up, and back up a little after touching the load
  const y=palm?485+15*m[1]:0,want=c*(palm?1-ease(y,385,430):1-ease(m.slope,-12,18)),dt=Math.min(.1,Math.max(0,(now-sinkT)/1000));sinkT=now;if(held=='load')back=.25;back=Math.max(0,back-dt);sink+=lim((back?0:want)-sink,-1.1*dt,1.1*dt);
  // while it goes down the free pose waits above the load
- const top=palm?Math.max(y,430,400+L.load.h*1000):Math.max(m.slope,18),e=palm?{...d,hand:{...d.hand,move:[m[0],m[1]+((top-485)/15-m[1])*c,m[2]]}}:{...d,arm:{...d.arm,parts:{...m,slope:m.slope+(top-m.slope)*c}}};
- let g=fromCamera(e,goal)||g0;const u=Math.min(1,sink*2),v=Math.max(0,sink*2-1),z=high()+(low()+(L.held?.4:0)-high())*v,o=u>0&&over(q,z);
+ const top=palm?Math.max(y,430,L.held&&HOOK()?480:400+L.load.h*1000):Math.max(m.slope,18),e=palm?{...d,hand:{...d.hand,move:[m[0],m[1]+((top-485)/15-m[1])*c,m[2]]}}:{...d,arm:{...d.arm,parts:{...m,slope:m.slope+(top-m.slope)*c}}};
+ let g=fromCamera(e,goal)||g0;const u=Math.min(1,sink*2),v=Math.max(0,sink*2-1),z0=palm&&L.held?Math.min(high(),top):high(),z=z0+(low()+(L.held?.4:0)-z0)*v,o=u>0&&over(q,z);
  if(o)for(const k of['j1','j2','j3','j4','j5'])g[k]+=(o[k]-g[k])*u;
  const f=L.held?shut?fingers(cur):open():shut&&sink>.97?{...open(),...shutFor()}:open(),f0=L.held?1:u;
  for(const k in f)g[k]+=(f[k]-g[k])*f0;
@@ -190,8 +192,14 @@ window.addEventListener('pointerup',()=>drag=false);window.addEventListener('poi
 // what the camera sees (gestures.py) -> joint goals
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'new',load:()=>L.load,onStop:()=>{cam.up=0;L.aim=null},onStart:()=>{stop();job=null;cam.d=Math.max(cam.d,2.2);msg=held='';route=lift();if(L.held){const f=fingers(cur);route=route.map(q=>({...q,...f}))}steer.reset()},onTarget:d=>{cam.up+=((d.mode=='arm'?.18:0)-cam.up)*.15;if(d.mode=='arm'&&cam.up<.17)cam.d=Math.max(cam.d,2.7);if(L.load)return steer(d);const g=fromCamera(d,goal);if(g){held='';goal=g}}});
-// joints for the reachable point nearest to radius r, direction s, height z
-function reach(r,s,z){let best=null,far=1e9;for(let h=385;h<=680;h+=5)for(let k=300;k<=560;k+=5){const e=Math.hypot(h-z,k-r);if(e>=far)continue;const q=ik(k*Math.cos(s),k*Math.sin(s),h);if(q){best=q;far=e}}if(far<=6)best=ik(r*Math.cos(s),r*Math.sin(s),z)||best;return best}
+// joints that put the wrist at radius r, direction s, height z. Far out the forearm points a little up; the wrist cannot bend back,
+// so there the hand tilts outward instead of hanging straight down
+function ikOut(r,s,z){const h=z-H,d=Math.hypot(r,h),c=(UP*UP+d*d-FO*FO)/(2*UP*d);if(d>UP+FO||Math.abs(c)>1)return null;const j2=Math.atan2(r,h)-Math.acos(c),b=Math.atan2(-(h-UP*Math.cos(j2)),r-UP*Math.sin(j2)),q={j1:s/D,j2:j2/D,j3:(b-j2)/D,j4:0,j5:Math.max(0,b/D)};
+ return b/D>-30&&['j1','j2','j3','j5'].every(k=>q[k]>=LIM[k][0]&&q[k]<=LIM[k][1])?q:null}
+// longest wrist radius at height z: the elbow stops 60 degrees before the arm is straight
+const FAR=Math.sqrt(UP*UP+FO*FO+2*UP*FO*Math.cos(31*D)),farAt=z=>Math.sqrt(FAR*FAR-(z-H)**2);
+// joints for that point, or for the nearest one the arm can reach
+function reach(r,s,z){const q=ikOut(r,s,z);if(q)return q;let best=null,far=1e9;for(let h=385;h<=680;h+=5)for(let k=300;k<=630;k+=5){const e=Math.hypot(h-z,k-r);if(e>=far)continue;const q=ikOut(k,s,h);if(q){best=q;far=e}}return best}
 // the user's finger bends -> robot fingers; thumb 0 = folded over a fist
 const copy=b=>Object.fromEntries(b.map((v,i)=>['f'+i,lim(v,i?LIM['f'+i][0]:0,LIM['f'+i][1])]));
 function fromCamera(d,was){const h=d.hand,a=d.arm;let g={...was};if(h)g={...g,...copy(h.bends)};
@@ -200,7 +208,9 @@ function fromCamera(d,was){const h=d.hand,a=d.arm;let g={...was};if(h)g={...g,..
  if(d.mode=='arm'){const p=a&&a.parts;if(!p)return null;const hang=L.held&&L.load.kind=='bucket',up=lim(p.slope,-25,hang?0:78),top=Math.min(60,60-up),j2=-45+(top+45)*lim(p.lift/100,0,1.1),lean=Math.sign(p.lean)*1.6*Math.max(0,Math.abs(p.lean)-22);
   const j3=lim(-up-j2,-60,45);return{...g,j1:lim(p.swing,-80,80),j2,j3,j4:hang?0:lim(roll,-80,80),j5:hang?Math.max(0,j2+j3):lim(90-lean,20,110)}}
  // palm: robot mm per cm of palm
- const m=h&&h.move;if(!m)return null;const[X,Y,Z]=m.map(v=>15*v),s=lim(Math.atan2(X,Math.max(380+Z,250)),-1.4,1.4),r=lim(Math.hypot(X,380+Z),300,560),
+ const m=h&&h.move;if(!m)return null;const[X,Y,Z]=m.map(v=>15*v),s=lim(Math.atan2(X,Math.max(380+Z,250)),-1.4,1.4),R=Math.max(300,Math.hypot(X,380+Z)),
+  // up to 470 mm (past both rings) 1 cm of palm is 15 mm; further out it gets gradually less, so the arm keeps moving until it is stretched
+  most=farAt(lim(485+Y,385,620)),r=R<470?R:470+(most-470)*(1-Math.exp((470-R)/(most-470))),
   // the bucket is tall: glide over it, and carry it clear of the floor
   low=L.load?.kind!='bucket'?385:L.held?480:lim(575-(Math.hypot(r*Math.cos(s)-L.m[12]*1000,r*Math.sin(s)-L.m[13]*1000)-220)*1.3,385,575),q=reach(r,s,lim(485+Y,low,620));
  return q&&{...g,...q,j4:lim(roll,-80,80)}}window.fromCamera=fromCamera;window.look=()=>({goal:{...goal},cur:{...cur}});
