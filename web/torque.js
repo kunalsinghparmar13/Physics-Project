@@ -45,6 +45,11 @@ export async function torquePanel({box,arm,nodes,pose,home,poses,hang,hook,hookF
  // shown right under the picture when a load was dropped: why, the torque it needs, and a button that sets the slider
  const fail=document.createElement('div'),why=document.createElement('span'),fix=document.createElement('button');fail.id='fail';fail.hidden=true;fail.setAttribute('role','alert');fail.append(why,fix);document.getElementById('stage').after(fail);let want=1;fix.onclick=()=>{X.value=want;X.oninput()};
  const S=box.querySelector('#acc'),O=box.querySelector('output[for=acc]'),B=box.querySelector('tbody'),say=box.querySelector('#tsay'),X=bar.querySelector('#boost'),XO=bar.querySelector('output'),N=bar.querySelector('#needs'),memo={};
+ // live numbers on the picture of the robot arm: a bar for what each motor needs now, out of what it can give
+ let live=()=>{};
+ if(arm=='arm'){const P=document.createElement('div');P.id='live';P.innerHTML='<b>Torque to hold this pose</b><small>needs / can give, in N·m</small>';document.getElementById('stage').append(P);
+  const L=[...set.joints,set.grip].map(j=>{const d=document.createElement('div');d.innerHTML=`<span>${j.name}</span><span></span><i><i></i></i>`;P.append(d);return{j,d,n:d.children[1],b:d.querySelector('i i')}}),f=v=>v<.995?v.toFixed(2):v.toFixed(1);
+  live=R=>{for(const l of L){const now=R.find(r=>r.name==l.j.name).now,u=now/l.j.give;l.n.textContent=`${f(now)} / ${f(l.j.give)}${u>1?' too weak':''}`;l.b.style.width=Math.min(100,u*100)+'%';l.d.className=u>1?'bad':u>1/SAFE?'low':''}}}
  // the slider makes every motor stronger by the same factor
  const all=[...set.joints,set.lift,set.grip].filter(Boolean),base=all.map(j=>j.give);
  X.oninput=()=>{const k=+X.value;XO.value=k==1?'as designed':k.toFixed(1)+' times';all.forEach((j,i)=>{j.give=base[i]*k;rows[i].c[4].textContent=j.give.toFixed(2)});at=0};
@@ -63,6 +68,6 @@ export async function torquePanel({box,arm,nodes,pose,home,poses,hang,hook,hookF
   const k=load?Math.max(1,Math.ceil(+X.value/power(load).use*10-1e-6)/10):0,n=!load?'':+X.value>=k?'Strong enough to pick up this load.':`Too weak for this load. Move the slider to ${k.toFixed(1)} or more.`;if(N.textContent!=n){N.textContent=n;N.className=n[0]=='T'?'bad':'ok'}
   const msg=load&&!held&&/^It (slipped|fell)/.test(window.L.msg)?window.L.msg:'',weak=msg&&+X.value<k,say2=!msg?'':weak?`${load.name.split(',')[0]}: too heavy for this grip, so the arm could not hold it. It needs ${k.toFixed(1)} times the motor torque; now it has ${(+X.value).toFixed(1)}.`:/motor|servo/.test(msg)?'The motors are strong enough now. Pick up the load again.':msg;
   if(why.textContent!=say2){why.textContent=say2;fail.hidden=!say2;fail.className=weak?'bad':''}fix.hidden=!weak;if(weak&&want!=k||!fix.textContent){want=k;fix.textContent=`Set motor torque to ${k.toFixed(1)}`}
-  if(!box.firstChild.open)return;const acc=+S.value,R=result(load,held,W,acc);O.value=acc.toFixed(1)+' rad/s²';
+  const acc=+S.value,R=result(load,held,W,acc);live(R);if(!box.firstChild.open)return;O.value=acc.toFixed(1)+' rad/s²';
   const bad=[];R.forEach((r,i)=>{const c=rows[i].c,f=v=>v<.1?v.toFixed(3):v.toFixed(2),ok=r.margin==null?'':r.margin>=SAFE?'OK':r.margin>=1?'Low':'Too weak';c[2].textContent=f(r.now);c[3].textContent=r.margin==null?'–':f(r.worst);c[1].textContent=ok?`${ok} (${r.margin>99?'over 99':r.margin.toFixed(1)})`:'No load';c[1].className=ok=='OK'?'ok':ok?'bad':'';if(ok&&ok!='OK')bad.push(`${r.name}: needs a motor that gives about ${(r.worst*SAFE).toPrecision(2)} N·m for this load (Motor torque at ${(Math.ceil(r.worst*SAFE/base[i]*10-1e-6)/10).toFixed(1)})`)});
   const s=bad.length?bad.join('. ')+'.':'Every motor has enough margin.';if(s!=shown)say.textContent=shown=s}}}

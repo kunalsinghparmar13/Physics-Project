@@ -32,7 +32,7 @@ mouse = {"pos": (400, 350), "down": False}
 state = {"png": b"", "info": {}}
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 eyes = {"tracker": None, "lock": threading.Lock()}
-FILES = {"/web/camera.js": ("camera.js", "text/javascript; charset=utf-8"),
+FILES = {"/web/view.js": ("view.js", "text/javascript; charset=utf-8"), "/web/camera.js": ("camera.js", "text/javascript; charset=utf-8"),
          "/web/load.js": ("load.js", "text/javascript; charset=utf-8"), "/web/torque.js": ("torque.js", "text/javascript; charset=utf-8"),
          "/web/scara_mass.json": ("scara_mass.json", "application/json"), "/web/arm_mass.json": ("arm_mass.json", "application/json"), "/web/scara_robot.json": ("scara_robot.json", "application/json"), "/web/scara_robot.bin": ("scara_robot.bin", "application/octet-stream"), "/arm": ("robot_arm.html", "text/html; charset=utf-8"), "/web/robot_arm.json": ("robot_arm.json", "application/json"), "/web/robot_arm.bin": ("robot_arm.bin", "application/octet-stream")}
 
