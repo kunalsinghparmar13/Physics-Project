@@ -68,30 +68,25 @@ export function loadMenu({box,arm,gl,spots,actions}){
   const n=l&&l.kg*9.81,t=l?`${S.slipping&&S.held?'Slipping':S.held?'Holding':'On the floor'}: ${l.name}, ${l.size}. Weight ${n.toFixed(n<.1?3:2)} N.${S.msg||l.note?' '+(S.msg||l.note):''}`:'Choose a load. It appears on the blue ring.';if(t!=shown)info.textContent=shown=t};
  sel.onchange=()=>S.choose(sel.value);for(const b of B)b.onclick=()=>{S.msg='';actions[b.dataset.a]()};return S}
 export const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o};
-// Camera control while a load is chosen, the same for both arms and both modes. The arm moves exactly as it does without a load.
-// Closing the hand near the load picks it up, opening it puts the load down; the arm does the lining up for these two by itself.
-// at() -> where the hand is over the floor; diff(from, to) -> [right, forward] in metres; move(reading, close) follows the user;
-// pick/place do the rest; busy() while they work; near(mode) -> how close the hand must be, in metres.
-const SNAP=.07;
-export function handLoad({L,at,diff,move,pick,place,busy,near=()=>SNAP}){
- let load=null,closed=false,armed=false,grip=false,t0=0,doing='',was=null;
+// Camera control while a load is chosen, the same for both arms and both modes. The user's hand does every step: go over the load,
+// go down, close, lift, carry, open. Nothing moves by itself; the arm only eases sideways onto the load or a ring when it is close.
+// follow(reading, shut, now) moves the arm and returns {c: how well it is over the load or ring, s: how far it is lowered (0 to 1), p: point
+// over the floor, to: [right, forward] still to go in metres, ring}; busy() while a button does the work.
+export const ease=(v,a,b)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+export function handLoad({L,follow,busy,lower}){
+ let load=null,closed=false,armed=false,had=false,t0=0;
  const steer=(d,now=performance.now())=>{
-  if(L.load!==load){load=L.load;closed=armed=grip=false;t0=0;was=null}
+  if(L.load!==load){load=L.load;closed=armed=had=false;t0=0}
   const five=load.kind=='bucket',h=d.hand,name=load.name.split(',')[0].replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()),close=five?'Make a fist':'Pinch or make a fist';
   if(h){const b=(h.bends[1]+h.bends[2]+h.bends[3]+h.bends[4])/4,c=b>(closed?.4:.6)||!five&&h.pinch; // a short flicker is ignored
-   if(c==closed)t0=0;else if(!t0)t0=now;else if(now-t0>(c?150:400)){closed=c;t0=0}}
-  if(!closed)armed=true;
-  if(busy()){L.aim=null;return doing||'The arm is moving. Keep your hand in the picture.'}
-  doing='';const p=at(),reach=near(d.mode),zone=q=>Math.hypot(p[0]-q[0],p[1]-q[1])<reach+(was&&Math.hypot(was[0]-q[0],was[1]-q[1])<.005?.025:0); // a little wider to leave than to enter
-  const here=[L.m[12],L.m[13]],spot=L.held?L.rings().find(zone):zone(here)&&here;was=spot||null;
-  if(!L.held){grip=false;
-   if(closed&&armed&&spot){armed=false;grip=true;L.aim=null;L.msg='';doing=`Picking up the ${name}. Keep your hand closed.`;pick();return doing}
-   if(!move(d,closed&&!spot))return'';L.aim=spot?[...spot]:p;const slipped=/^It (slipped|fell)/.test(L.msg)?L.msg+' ':'';
-   if(closed&&!armed)return slipped+'Open your hand first.';
-   if(spot)return slipped+`Near the ${name}. ${close} to pick it up.`;
-   const[r,f]=diff(p,here),w=[];if(Math.abs(r)>.03)w.push(r>0?'right':'left');if(Math.abs(f)>.03)w.push(f>0?'forward':'back');return slipped+`Move your hand ${w.join(' and ')} to reach the ${name}.`}
-  if(closed)grip=true;
-  if(grip&&!closed){grip=false;L.aim=null;L.msg='';doing=`Putting the ${name} down.`;place(spot?[...spot]:p);return doing}
-  if(!move(d,false))return'';L.aim=spot?[...spot]:p;
-  return!grip?(L.msg?L.msg+' ':'')+'Close your hand, then open it where you want to drop the load.':spot?`Near the ${spot==L.rings()[0]?'blue':'green'} ring. Open your hand to drop it.`:'Holding it. Move to a ring, or open your hand to put it down here.'};
+   if(c==closed)t0=0;else if(!t0)t0=now;else if(now-t0>(c?100:250)){closed=c;t0=0}}
+  if(!closed)armed=true;else if(had&&!L.held)armed=false; // after a slip the hand must open first
+  had=L.held;if(busy()){L.aim=null;return'The arm is moving. Keep your hand in the picture.'}
+  const r=follow(d,closed&&armed,now);if(!r)return'';L.aim=r.p;const slipped=/^It (slipped|fell)/.test(L.msg)?L.msg+' ':'';
+  if(L.held)return`Holding the ${name}. `+(r.s<.9?'Move it where you want, then '+lower(d.mode)+' to put it down.':r.ring?`It is on the ${r.ring} ring. Open your hand to let go.`:'Open your hand to let go here.');
+  if(r.far)return slipped+'The load is out of reach. Choose it again in the Load menu to put it back.';
+  if(closed&&!armed)return slipped+'Open your hand first.';
+  if(r.c<.6){const w=[],[x,y]=r.to;if(Math.abs(x)>.03)w.push(x>0?'right':'left');if(Math.abs(y)>.03)w.push(y>0?'forward':'back');return slipped+`Move your hand ${w.join(' and ')||'a little closer'} to reach the ${name}.`}
+  if(closed)return slipped+(r.s<.9?`Over the ${name}. Keep your hand closed and ${lower(d.mode)} to grip it.`:`Closing on the ${name}.`);
+  return slipped+`Over the ${name}. `+(r.s<.9?(t=>t[0].toUpperCase()+t.slice(1))(lower(d.mode))+' to reach it.':close+' to grip it.')};
  steer.reset=()=>{load=null};return steer}

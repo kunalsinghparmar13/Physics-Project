@@ -21,7 +21,7 @@ label{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:cente
 <p>Drag to look around, scroll to zoom. The x, y and z sliders move the wrist to a point and keep the hand hanging down. The arm stops by itself before it touches the floor or its own base.</p>
 <script type=module>
 import{cameraControl}from'/web/camera.js';
-import{handLoad,loadMenu,dist,inv,upright}from'/web/load.js';
+import{handLoad,ease,loadMenu,dist,inv,upright}from'/web/load.js';
 import{torquePanel}from'/web/torque.js';
 const D=Math.PI/180,$=i=>document.getElementById(i),S={},LIM={j1:[-170,170,'Base'],j2:[-45,80,'Shoulder'],j3:[-60,45,'Elbow'],j4:[-180,180,'Forearm roll'],j5:[0,110,'Wrist'],grip:[0,1,'All fingers'],f0:[.15,.6,'Thumb'],f1:[0,1,'Index'],f2:[0,1,'Middle'],f3:[0,1,'Ring'],f4:[0,1,'Little'],x:[-600,600,'Wrist x mm'],y:[-600,600,'Wrist y mm'],z:[250,850,'Wrist z mm']};
 const all=c=>({f0:c,f1:c,f2:c,f3:c,f4:c}),gripAll=g=>all(.15+.45*g*g*(3-2*g)),HOME={j1:0,j2:-12,j3:45,j4:0,j5:33,...all(.15)};let goal={...HOME},cur={...HOME},covers=true,t0=0,M,W=[];
@@ -108,7 +108,7 @@ function loadStep(dt){if(!L.load)return;const w=pose(cur);L.follow(w[idx('Palm')
 function ikTilt(x,y,z){const r=Math.hypot(x,y),h=z-H,d=Math.hypot(r,h),al=Math.atan2(r,h),c=(UP*UP+d*d-FO*FO)/(2*UP*d);if(Math.abs(c)>1)return null;for(const s of[-1,1]){const j2=al+s*Math.acos(c),b=Math.atan2(-(h-UP*Math.cos(j2)),r-UP*Math.sin(j2)),q={j1:Math.atan2(y,x)/D,j2:j2/D,j3:(b-j2)/D,j4:0,j5:b/D+TILT};if(['j1','j2','j3','j5'].every(k=>q[k]>=LIM[k][0]&&q[k]<=LIM[k][1]))return q}return null}
 // joints that bring the grip to the load standing at p
 // bucket: hand upright, handle 37 mm in front of the palm centre and 286 mm below the wrist
-const HOOK=()=>L.load.kind=='bucket',low=()=>HOOK()?436:LOWZ,high=()=>HOOK()?556:HIGHZ,open=()=>HOOK()?{f0:.4,f1:0,f2:0,f3:0,f4:0}:OPEN,shut=()=>HOOK()?{f0:.6,f1:.6,f2:1,f3:1,f4:1}:{f0:.6,f1:.6};
+const HOOK=()=>L.load.kind=='bucket',low=()=>HOOK()?436:LOWZ,high=()=>HOOK()?556:HIGHZ,open=()=>HOOK()?{f0:.4,f1:0,f2:0,f3:0,f4:0}:OPEN,shutFor=()=>HOOK()?{f0:.6,f1:.6,f2:1,f3:1,f4:1}:{f0:.6,f1:.6};
 function over(p,z){if(HOOK()){const f=-33.7,s=-2.56,R=Math.hypot(p[0],p[1])*1000,r=Math.sqrt(R*R-s*s)-f,a=Math.atan2(p[1],p[0])-Math.atan2(s,r+f);return ik(r*Math.cos(a),r*Math.sin(a),z)}
  const[f,s]=gripAt().map(v=>v),R=Math.hypot(p[0],p[1])*1000,r=Math.sqrt(Math.max(0,R*R-s*s))-f,a=Math.atan2(p[1],p[0])-Math.atan2(s,r+f);return ikTilt(r*Math.cos(a),r*Math.sin(a),z)}
 let job=null,jdt=0;const fingers=q=>({f0:q.f0,f1:q.f1,f2:q.f2,f3:q.f3,f4:q.f4}),OPEN=all(.15);
@@ -118,7 +118,7 @@ function*turn(p,f){const a=cur.j1,q=over(p,high()),T=Math.abs(q.j1-a)/45+.3;for(
 function*wait(s){for(let t=0;t<s;t+=jdt)yield}
 function*pick(){const p=[L.m[12],L.m[13]],hi=over(p,high()),lo=over(p,low());if(!hi||!lo){L.msg='The hand cannot reach the load there. Choose the load again to put it back on its ring.';return false}
  if(!(yield*reachTo(hi,open()))){L.msg='The arm was stopped on its way to the load.';return false}yield*lower(p,high(),low(),open());
- for(let i=0;i<150&&!L.held;i++){goal={...goal,...shut()};yield}goal={...cur};if(!L.held)L.msg='The hand missed the load.';yield*wait(.3);yield*lower(p,low(),high(),L.held?fingers(cur):open());return L.held}
+ for(let i=0;i<150&&!L.held;i++){goal={...goal,...shutFor()};yield}goal={...cur};if(!L.held)L.msg='The hand missed the load.';yield*wait(.3);yield*lower(p,low(),high(),L.held?fingers(cur):open());return L.held}
 function*place(p){const f=fingers(cur),hi=over(p,high());if(!hi||!over(p,low()+.4)){L.msg='The hand cannot put it down there. Move the arm, or use the ring.';return false}if(near({...cur,j1:0},{...hi,...f,j1:0}))yield*turn(p,f);else if(!(yield*reachTo(hi,f))){L.msg='The arm was stopped on its way. Lift the hand with the sliders and try again.';return false}
  yield*lower(p,high(),low()+.4,f);yield*wait(.2);goal={...cur,...open()};for(let i=0;i<200&&!near(cur,goal);i++)yield;yield*wait(.2);yield*lower(p,low()+.4,high(),open());return true}
 function*letGo(){goal={...cur,...open()};for(let i=0;i<120&&!near(cur,goal);i++)yield}
@@ -128,12 +128,28 @@ const ring=a=>[.466*Math.cos(a*D),.466*Math.sin(a*D),a*D-Math.asin(35/466)];
 const L=loadMenu({box:$('loads'),arm:'arm',gl,spots:[ring(-25),ring(35)],actions:{pick:()=>begin(pick()),place:()=>begin(place(L.other())),here:()=>begin(place([L.m[12],L.m[13]])),both:()=>begin(both()),clear:()=>{if(job){job=null;route=[];goal={...cur}}}}});window.L=L;
 // how far out the load can stand
 let span=null;const spanOf=()=>{if(span?.l!==L.load){let lo=9e9,hi=0;for(let r=260;r<=600;r+=2)if(over([r/1000,0],low())&&over([r/1000,0],high())){lo=Math.min(lo,r);hi=r}span={l:L.load,lo:lo+2,hi:hi-2}}return span};
-// camera with a load: the arm and fingers follow the user as they do without one; at = the knuckles seen from above, or the load
-const steer=handLoad({L,busy:()=>!!job,near:mode=>HOOK()?.17:mode=='palm'?.09:.14,pick:()=>begin(pick()),
- place:p=>{const s=spanOf(),R=Math.hypot(p[0],p[1])||1,k=lim(R,s.lo/1000,s.hi/1000)/R;begin(place([p[0]*k,p[1]*k]))},
- at:()=>{if(L.held)return[L.m[12],L.m[13]];const w=pose(cur),a=w[idx('Index_1')],b=w[idx('Little_1')];return[(a[12]+b[12])/2,(a[13]+b[13])/2]},
- diff:(p,q)=>[(Math.atan2(q[1],q[0])-Math.atan2(p[1],p[0]))*.45,Math.hypot(...q)-Math.hypot(...p)],
- move:d=>{const g=fromCamera(d,goal);if(!g)return false;held='';route=route.length&&!L.held?route:[];goal=L.held?{...g,...fingers(cur)}:g;return true}});window.steer=steer;
+// Camera with a load. Away from the load the arm moves exactly as it does without one. Over the load, or while holding it, lowering the palm
+// (or pointing the forearm down) tilts the hand forward and takes it down to the floor; raising it goes back the same way.
+let sink=0,sinkT=0,off=[0,0],back=0;
+const steer=handLoad({L,busy:()=>!!job,lower:mode=>mode=='palm'?'lower your palm':'point your forearm down',follow:(d,shut,now)=>{
+ const palm=d.mode=='palm',m=palm?d.hand?.move:d.arm?.parts;if(!m)return null;const g0=fromCamera(d,goal);if(!g0)return null;
+ const s=spanOf(),size=q=>Math.hypot(q[0],q[1]),dir=q=>Math.atan2(q[1],q[0]),w=pose(g0),a=w[idx('Index_1')],b=w[idx('Little_1')];let p=[(a[12]+b[12])/2,(a[13]+b[13])/2];
+ // the whole arm chooses the direction only; how far out is always where the rings are
+ if(!palm){const t=g0.j1*D;p=[.466*Math.cos(t),.466*Math.sin(t)]}
+ const here=[L.m[12],L.m[13]],gap=(q,o=[0,0])=>palm?Math.hypot(p[0]+o[0]-q[0],p[1]+o[1]-q[1]):Math.abs(dir([p[0]+o[0],p[1]+o[1]])-dir(q))*.466,rim=HOOK()?.17:.085;
+ let c,q,ring='';
+ if(L.held){p=[p[0]+off[0],p[1]+off[1]];const k=lim(size(p),s.lo/1000,s.hi/1000)/(size(p)||1);p=[p[0]*k,p[1]*k];const R=L.rings(),i=gap(R[0])<gap(R[1])?0:1,e=1-ease(gap(R[i]),.05,.1);q=[p[0]+(R[i][0]-p[0])*e,p[1]+(R[i][1]-p[1])*e];if(e>.9)ring=i?'green':'blue';c=1}
+ else{c=1-ease(gap(here),rim,rim+.05);q=here;off=[here[0]-p[0],here[1]-p[1]]}
+ // how far the user has gone down, 0 to 1; slow enough for every joint to keep up, and back up a little after touching the load
+ const y=palm?485+15*m[1]:0,want=c*(palm?1-ease(y,385,430):1-ease(m.slope,-12,18)),dt=Math.min(.1,Math.max(0,(now-sinkT)/1000));sinkT=now;if(held=='load')back=.25;back=Math.max(0,back-dt);sink+=lim((back?0:want)-sink,-1.1*dt,1.1*dt);
+ // while it goes down the free pose waits above the load
+ const top=palm?Math.max(y,430,400+L.load.h*1000):Math.max(m.slope,18),e=palm?{...d,hand:{...d.hand,move:[m[0],m[1]+((top-485)/15-m[1])*c,m[2]]}}:{...d,arm:{...d.arm,parts:{...m,slope:m.slope+(top-m.slope)*c}}};
+ let g=fromCamera(e,goal)||g0;const u=Math.min(1,sink*2),v=Math.max(0,sink*2-1),z=high()+(low()+(L.held?.4:0)-high())*v,o=u>0&&over(q,z);
+ if(o)for(const k of['j1','j2','j3','j4','j5'])g[k]+=(o[k]-g[k])*u;
+ const f=L.held?shut?fingers(cur):open():shut&&sink>.97?{...open(),...shutFor()}:open(),f0=L.held?1:u;
+ for(const k in f)g[k]+=(f[k]-g[k])*f0;
+ held='';if(route.length&&(L.held||sink>0))route=[];goal=g;
+ return{c,s:sink,far:!L.held&&!(over(here,high())&&over(here,low())),p:c>.6?q:p,ring,to:[(dir(here)-dir(p))*.45,palm?size(here)-size(p):0]}}});window.steer=steer;
 const tick=dt=>{jdt=dt;if(job&&job.next().done)job=null;const r=advance(cur,dt);cur=r[0];if(r[1]&&!job)held=r[1];loadStep(dt)};
 const KEYS=['j1','j2','j3','j4','j5','f0','f1','f2','f3','f4'],fing=k=>k[0]=='f';
 // the index finger can curl past the pinch only when the thumb is out of its way (checked with the solid parts)

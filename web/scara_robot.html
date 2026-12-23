@@ -19,7 +19,7 @@ canvas{display:block;width:100%;height:min(62vh,640px);border:1px solid #cbd5e1;
 Link 1 is 300 mm, link 2 (under the white hood) is 200 mm. The red ring is the target. Covers off shows the motors and bearings.</p>
 <script type=module>
 import{cameraControl}from'/web/camera.js';
-import{handLoad,loadMenu,dist,inv,upright}from'/web/load.js';
+import{handLoad,ease,loadMenu,dist,inv,upright}from'/web/load.js';
 import{torquePanel}from'/web/torque.js';
 const D=Math.PI/180,$=i=>document.getElementById(i),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 let M,st={theta1:90,theta2:0,target:[0,.3],tip:[0,.5],closed:false,clamped:false},cur={t1:90,t2:0,z:0,f:[0]},down40=0,cover=true,last=0,live=true;
@@ -92,8 +92,12 @@ const begin=j=>{if(!L.load||job)return;stop();job=j};
 const L=loadMenu({box:$('loads'),arm:'scara',gl,spots:[[.25,.2],[-.25,.25]],actions:{pick:()=>begin(pick()),place:()=>begin(place(L.other())),here:()=>begin(place(tcp())),both:()=>begin(both()),clear:()=>{job=null;keep=false;zw=0}}});window.L=L;
 // camera: palm 1 cm = 20 mm, whole arm 1 cm = 12 mm, the same as sim_browser.py does without a load; up and down moves the gripper 40 mm
 const height=d=>{const m=d.mode=='palm'?d.hand?.move:d.arm?.move,k=d.mode=='palm'?5:12;if(m)down40=-.04*lim((k-m[1])/(2*k),0,1);return m};
-const steer=handLoad({L,busy:()=>!!job,pick:()=>begin(pick()),place:p=>begin(place(p)),at:tcp,diff:(p,q)=>[q[0]-p[0],q[1]-p[1]],
- move:(d,shut)=>{const m=height(d),k=d.mode=='palm'?.02:.012;if(!m)return false;send(lim(k*m[0],-.45,.45),lim(.28+k*m[2],.05,.48),shut);return true}});window.steer=steer;
+let off=[0,0];
+const steer=handLoad({L,busy:()=>!!job,lower:mode=>mode=='palm'?'lower your palm':'lower your arm',follow:(d,shut)=>{const m=height(d),k=d.mode=='palm'?.02:.012;if(!m)return null;
+ let p=[lim(k*m[0],-.45,.45),lim(.28+k*m[2],.05,.48)];const here=[L.m[12],L.m[13]],gap=q=>Math.hypot(p[0]-q[0],p[1]-q[1]),R=L.rings(),i=gap(R[0])<gap(R[1])?0:1,q=L.held?R[i]:here;
+ // close to the load or a ring the gripper eases sideways onto it; the height is always the user's
+ if(!L.held)off=[here[0]-p[0],here[1]-p[1]];else p=[p[0]+off[0],p[1]+off[1]];const c=1-ease(gap(q),.06,.11),to=[here[0]-p[0],here[1]-p[1]];p=[p[0]+(q[0]-p[0])*c,p[1]+(q[1]-p[1])*c];
+ send(p[0],p[1],shut);return{c:L.held?1:c,s:-cur.z/(L.held?.036:.04),p,ring:L.held&&c>.9?i?'green':'blue':'',to}}});window.steer=steer;
 let seenLoad=null;
 function draw(){W=pose(cur);const v=view(),q=W[M.nodes.findIndex(n=>n.name=='J3_Quill')],tz=q[14]+M.tcp[2];gl.viewport(0,0,v.w,v.h);gl.clearColor(.56,.62,.69,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.uniformMatrix4fv(uV,false,v.V);gl.uniform3fv(uE,v.E);
  const strip=(o,g,m,c=[0,0,0])=>{gl.uniform1f(uG,g);gl.uniformMatrix4fv(uM,false,m);gl.uniform3fv(uC,c);gl.bindVertexArray(o.v);gl.vertexAttrib3f(1,0,0,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,o.n)};
