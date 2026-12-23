@@ -4,7 +4,7 @@
 
 This runs the project's own main.py, kinematics and sim.py unchanged. Only the window is
 replaced: each drawn frame goes to the page, and the page's mouse comes back as the mouse.
-The first tab shows the arm as a 3D model (web/scara_hand.html) that follows the angles from sim.py.
+The first tab shows the arm as a 3D model (web/scara_robot.html) that follows the angles from sim.py.
 It listens on this computer only. The second tab, /arm, shows the new robot arm in 3D (web/robot_arm.html).
 
 "Use my camera" on either tab controls the arm: mode 1 with the palm and five fingers, mode 2 with the whole arm.
@@ -32,11 +32,11 @@ mouse = {"pos": (400, 350), "down": False}
 state = {"png": b"", "info": {}}
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 eyes = {"tracker": None, "lock": threading.Lock()}
-FILES = {"/web/camera.js": ("camera.js", "text/javascript; charset=utf-8"), "/web/scara_hand.json": ("scara_hand.json", "application/json"), "/web/scara_hand.bin": ("scara_hand.bin", "application/octet-stream"), "/arm": ("robot_arm.html", "text/html; charset=utf-8"), "/web/robot_arm.json": ("robot_arm.json", "application/json"), "/web/robot_arm.bin": ("robot_arm.bin", "application/octet-stream")}
+FILES = {"/web/camera.js": ("camera.js", "text/javascript; charset=utf-8"), "/web/scara_robot.json": ("scara_robot.json", "application/json"), "/web/scara_robot.bin": ("scara_robot.bin", "application/octet-stream"), "/arm": ("robot_arm.html", "text/html; charset=utf-8"), "/web/robot_arm.json": ("robot_arm.json", "application/json"), "/web/robot_arm.bin": ("robot_arm.bin", "application/octet-stream")}
 
 # the first tab shows this 3D model; without its data (cad/export_web_scara.py) it shows sim.py's flat drawing
-if all(os.path.exists(os.path.join(WEB, "scara_hand" + e)) for e in (".html", ".json", ".bin")):
-    FILES["/"] = ("scara_hand.html", "text/html; charset=utf-8")
+if all(os.path.exists(os.path.join(WEB, "scara_robot" + e)) for e in (".html", ".json", ".bin")):
+    FILES["/"] = ("scara_robot.html", "text/html; charset=utf-8")
 
 PAGE = """<!doctype html><meta charset=utf-8><title>SCARA simulation</title>
 <style>body{margin:0;padding:16px;font:15px system-ui;background:#f3f4f6;color:#1f2937}
