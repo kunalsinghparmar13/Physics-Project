@@ -286,7 +286,7 @@ def slope(v):
 
 
 def hand_lean(world):
-    """How far the hand leans to the camera (+) or back (-), in degrees. Rough: it shows about half of the real angle."""
+    """How far the hand leans to the camera (+) or back (-), in degrees. A straight wrist leans as much as the forearm does."""
     u = sub(world[9], world[0])
     return math.degrees(math.atan2(-u[2], math.hypot(u[0], u[1])))
 
@@ -295,8 +295,9 @@ POOL = ThreadPoolExecutor(1)            # reads the hand while the body is being
 
 
 def swing_angle(x, z):
-    """Sideways direction of the hand from the shoulder in degrees. 5 cm are added in front, so a hand close to the shoulder stays steady."""
-    return math.degrees(math.atan2(x, max(z, 0.0) + 5.0))
+    """Sideways direction of the hand from the shoulder in degrees. A hand close to the shoulder counts as 25 cm in front:
+    there, a few cm to the side would otherwise look like a quarter turn."""
+    return math.degrees(math.atan2(x, (z + 25 + math.hypot(z - 25, 8)) / 2))
 
 
 class Calibration:
@@ -349,6 +350,7 @@ class GestureTracker:
         self.arm = ArmReach()
         self.lean0, self.lean, self.bones, self.side0, self.sides, self.held = None, 0.0, None, None, [], [0.0] * 5
         self.place, self.place0 = None, None                # where the 3D arm puts the hand, and where it started
+        self.leans, self.far, self.odd, self.limb = [], None, 0, None   # far: last (hand distance, time, cut off by the edge)
 
     def smooth(self, name, x, t, **k):
         return self.f.setdefault(name, OneEuro(**k))(x, t)
@@ -371,9 +373,22 @@ class GestureTracker:
         hand, face = None, 0.0
         if h:
             _, img, world = h
-            face, seen = facing(world), (*wrist, 1.0)
-            hand = (100 * START_CM / VIEW_CM / max(palm_scale(world, img, aspect), 1e-6), min(max((face - 0.45) / 0.3, 0), 1))
-        a, b = self.bones = fit_arm(joint, body[1], elbow, seen, hand, dirs, self.bones)
+            face, d = facing(world), 100 * START_CM / VIEW_CM / max(palm_scale(world, img, aspect), 1e-6)
+            # a hand much nearer or further than the arm just was is misread, unless it stays there
+            self.odd = self.odd + 1 if self.place and abs(d - (body[1] - self.place[2])) > 25 and face > 0.45 else 0
+            if 0 < self.odd < 8:
+                h, face = None, 0.0
+            else:
+                seen, hand = (*wrist, 1.0), (d, min(max((face - 0.45) / 0.3, 0), 1))
+                if face > 0.6:
+                    self.far = (d, t, any(not 0.03 < c < 0.97 for q in img for c in q))
+        if not h and self.far and self.far[0] > 38:         # out of sight: it is still about as far away as before
+            hand = (self.far[0], 0.8 if self.far[2] else 0.8 * math.exp(-(t - self.far[1]) / 0.7))
+        # when the wrist is hard to see or has just left the picture, trust the last pose more than the picture
+        blind = not h and self.bones is not None and (seen[2] < 0.1 or bool(self.far and self.far[2] and t - self.far[1] < 3))
+        if blind:
+            seen = (*seen[:2], 0.25 * seen[2])
+        a, b = self.bones = fit_arm(joint, body[1], elbow, seen, hand, dirs, self.bones, sig=(0.03, 0.02, 5.0, 1.0 if blind else 0.5, 0.12 if blind else 0.4))
         x, _, z = self.place = [UPPER * p + FORE * q for p, q in zip(a, b)]
         if self.side0 is None:                              # sideways is measured from where the hand started
             self.sides = [v for v in self.sides if abs(v[0] - x) < 5] + [(x, z)]
@@ -381,14 +396,16 @@ class GestureTracker:
                 return None
             self.side0 = swing_angle(*(sorted(c)[len(c) // 2] for c in zip(*self.sides)))
             self.place0 = self.place
-        if face > 0.5:                                      # from the edge, or with no hand, the wrist cannot be read
-            lean = hand_lean(world)
-            self.lean0 = lean if self.lean0 is None else self.lean0
-            self.lean = min(max(2 * (lean - self.lean0), -60.0), 60.0)
+        if face > 0.6 and not self.fist:                    # from the edge, as a fist or out of sight, the wrist cannot be read
+            lean = hand_lean(world) - (90 - slope(b))       # against the forearm, so raising the arm does not bend the wrist
+            if len(self.leans) < START_FRAMES:
+                self.leans.append(lean)
+                self.lean0 = sorted(self.leans)[len(self.leans) // 2]
+            self.lean = min(max(1.3 * (lean - self.lean0), -60.0), 60.0)
         else:
             self.lean *= 0.9
         out = dict(swing=swing_angle(x, z) - self.side0, lift=90 + slope(a), slope=slope(b), lean=self.lean)
-        return {k: self.smooth(k, v, t, **(dict(cutoff=0.7, beta=0.02) if k == "lean" else dict(cutoff=2.0, beta=0.08))) for k, v in out.items()}
+        return {k: self.smooth(k, v, t, **(dict(cutoff=0.6, beta=0.01) if k == "lean" else dict(cutoff=2.0, beta=0.08))) for k, v in out.items()}
 
     def _look_closer(self, rgb, near, k=0.45):
         H, W = rgb.shape[:2]
@@ -485,6 +502,11 @@ class GestureTracker:
             if wrist and (h or body):
                 wrist = ((wrist[0] - 0.5) * aspect, wrist[1] - 0.5)
                 m = self.arm.update(wrist, near if h and self.ref else None, facing(world) if h else 0.0, body)
+                if limb:
+                    self.limb = (limb, t)
+                elif self.limb and self.bones and h and t - self.limb[1] < 3:       # body hidden behind the hand: go by the hand
+                    (joint, elbow, _, _), body = self.limb[0], self.arm.body
+                    limb = (joint, (*elbow[:2], 0.05), (*wrist, 0.05), self.bones)
                 parts = self._parts(limb, wrist, h, body, aspect, t) if limb else None
                 if m and parts and not h:                   # hand too close or cut off: go by the 3D arm
                     m = sub(self.place, self.place0)

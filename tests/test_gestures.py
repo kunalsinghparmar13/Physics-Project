@@ -200,3 +200,59 @@ def test_swing_is_read_as_the_direction_from_the_shoulder():
         x, z = 45 * math.sin(math.radians(deg)), 45 * math.cos(math.radians(deg))
         assert abs(G.swing_angle(x, z) - deg) < 5
     assert abs(G.swing_angle(2, 0)) < 25            # hand at the shoulder: a small shake is not a big swing
+
+
+class NoCamera:
+    def reset(self):
+        pass
+
+
+def arm_tracker():
+    t = G.GestureTracker.__new__(G.GestureTracker)
+    t.hands = t.body = NoCamera()
+    t.reset()
+    return t
+
+
+def seen_arm(up, fore, ds=85.0):
+    """What the camera sees of an arm: shoulder, elbow and wrist in picture heights, and the hand's distance."""
+    f, at = G.START_CM / G.VIEW_CM, (0.0, 8.0)
+    see = lambda p: ((at[0] + p[0]) * f / (ds - p[2]), -(at[1] + p[1]) * f / (ds - p[2]))
+    e = [G.UPPER * x for x in up]
+    w = [a + G.FORE * x for a, x in zip(e, fore)]
+    return see((0, 0, 0)), see(e), see(w), ds - w[2]
+
+
+def run_arm(t, up, fore, start, n, hand=True, wrist=None):
+    """Feeds n pictures; the hand is a flat palm that leans exactly as much as the forearm (a straight wrist)."""
+    joint, elbow, w, d = seen_arm(up, fore)
+    c, s = fore[1], fore[2]
+    world = [(x, -y * c, -y * s) for x, y in [(0, 0)] + [(0, 0)] * 4 + [(-.03, .09)] * 4 + [(0, .09)] * 4 + [(.02, .085)] * 4 + [(.035, .08)] * 4]
+    k = G.START_CM / G.VIEW_CM * 100 / d
+    img = [((w[0] + p[0] * k) + .5, w[1] + p[1] * k + .5) for p in world]
+    for i in range(n):
+        out = t._parts((joint, (*elbow, .8), (*(wrist or w), .6), (up, fore)), w, (0, img, world) if hand else None, ((0, 0), 85.0, 0), 1.0, start + i / 15)
+    return out
+
+
+UP, LEVEL = (0.0, -.87, .5), (0.0, .34, .94)
+
+
+def test_raising_the_forearm_does_not_bend_the_wrist():
+    t = arm_tracker()
+    a = run_arm(t, UP, (0.0, .64, .77), 0, 30)
+    b = run_arm(t, UP, (0.0, .94, .34), 2, 30)
+    assert b["slope"] - a["slope"] > 15 and abs(b["lean"] - a["lean"]) < 12
+
+
+def test_arm_stays_up_when_the_hand_leaves_the_top_of_the_picture():
+    t = arm_tracker()
+    up = run_arm(t, (0.0, -.3, .95), (0.0, .94, .34), 0, 30)
+    t.far = (*t.far[:2], True)                              # the fingers were cut off by the edge
+    lost = run_arm(t, (0.0, -.3, .95), (0.0, .94, .34), 2, 15, hand=False)
+    assert abs(lost["slope"] - up["slope"]) < 12
+
+
+def test_small_sideways_move_is_a_small_turn():
+    assert abs(G.swing_angle(-9, 7) - G.swing_angle(4, 13)) < 35
+    assert abs(G.swing_angle(25, 45) - 29) < 3              # an outstretched arm still turns fully
