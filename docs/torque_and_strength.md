@@ -136,10 +136,6 @@ Example: with the arm stretched out so that the shoulder needs 22.5 N·m, a **Mo
 
 The SCARA's shoulder and elbow turn flat and hold no weight, so weak motors make them slower but they never sink. Only its lift can: the shaft and gripper need 0.024 N·m on the screw, and at 0.1 the motor gives 0.013. The team's `sim.py` still works out the angles; the 3D page follows them more slowly.
 
-## Live graphs
-
-The left graph shows the joint angles. The right one shows the torque each motor uses, as a percentage of what it can give, over the last 20 seconds. It includes holding, moving and speeding up. Speed and acceleration are taken from the movement on screen, smoothed, and kept within the values used in the table. Above 100%, the motor is too weak. The graph is cut off at 150%, but the numbers below it are not.
-
 ## Strength
 
 Worst-case torque, with a yield strength of 276 MPa for 6061-T6 aluminium and 350 MPa for medium-carbon steel. The limit used here is a margin of 2. Run `python cad/strength_checks.py` to repeat it.

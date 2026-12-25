@@ -9,7 +9,7 @@ label{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:cente
 #stage{position:relative}#eye{position:absolute;left:10px;top:10px;width:min(38%,300px);font-size:13px;pointer-events:none}
 #loads{margin:10px 0 2px}#loads select{font:inherit;padding:6px 8px;margin:0 6px 8px 4px;border:1px solid #94a3b8;border-radius:6px;background:#fff;color:inherit}#loads label{display:inline}button:disabled{opacity:.45;cursor:default}#drop:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:10px 12px;border:1px solid #166534;border-radius:8px;background:#f0fdf4;color:#14532d}#drop b{flex:1 1 100%}#drop button{margin:0}#fail:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0;padding:10px 12px;border:1px solid #166534;border-radius:8px;background:#f0fdf4;color:#14532d}#fail.bad{border-color:#b91c1c;background:#fef2f2;color:#7f1d1d}#fail span{flex:1 1 260px}#fail button{margin:0}#fail button[hidden]{display:none}#power{margin-top:10px}#power label{display:inline}#power input{width:min(300px,45vw);vertical-align:middle}#power output{margin-left:8px;font-variant-numeric:tabular-nums}#needs{min-height:1.4em}#needs.ok{color:#166534}#needs.bad{color:#b91c1c}#live{position:absolute;right:10px;top:10px;width:min(34%,210px);padding:8px 10px;border-radius:8px;background:#ffffffd9;border:1px solid #cbd5e1;font-size:12.5px;line-height:1.35;pointer-events:none;font-variant-numeric:tabular-nums}#live small{display:block;color:#475569;margin-bottom:4px}#live div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:6px;margin-top:4px}#live div>i{flex:1 1 100%;height:5px;border-radius:3px;background:#dbe2ea;overflow:hidden}#live i i{display:block;height:100%;width:0;background:#15803d;transition:width .2s}#live .low i i{background:#b45309}#live .bad i i{background:#b91c1c}#live .bad span{color:#b91c1c;font-weight:600}@media(max-width:900px){#live{position:static;width:auto;margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px 16px}#live b,#live small{grid-column:1/-1;margin:0}}#torque{margin:6px 0 12px}#torque summary{cursor:pointer;font-weight:600;padding:6px 0}#torque label{display:inline}#torque input[type=range]{width:170px;vertical-align:middle}#torque output{margin-left:8px;font-variant-numeric:tabular-nums}#torque .wide{overflow-x:auto}#torque table{border-collapse:collapse;font-variant-numeric:tabular-nums}#torque th,#torque td{text-align:right;padding:5px 12px 5px 0;border-bottom:1px solid #cbd5e1;vertical-align:top;white-space:nowrap}#torque th:first-child{text-align:left;white-space:normal;min-width:150px}#torque small{display:block;font-weight:400;color:#475569}#torque .ok{color:#166534;font-weight:600}#torque .bad{color:#b91c1c;font-weight:600}#torque p{margin:8px 0;max-width:75ch}#torque .note{font-size:13px;color:#475569}#linfo{font-variant-numeric:tabular-nums}
 #info{margin:10px 0 4px;font-variant-numeric:tabular-nums}#warn{color:#b91c1c;font-weight:600;min-height:1.4em}
-#graphs{margin:6px 0 12px}#graphs summary{cursor:pointer;font-weight:600;padding:6px 0}#graphs .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px 16px}#graphs figure{margin:0;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px 8px 4px}#graphs figcaption{font-size:13px;font-weight:600;margin:0 0 4px 2px}#graphs .keys{display:inline-flex;flex-wrap:wrap;gap:4px 16px;margin:8px 16px 4px 0;font-size:13px}#graphs button{padding:4px 10px;margin:4px 12px 4px 0;font-size:13px}#graphs .nums{display:inline-block;vertical-align:top}#graphs .nums summary{font-weight:400;font-size:13px}#graphs canvas{height:130px;border:0;border-radius:0;cursor:default;touch-action:pan-y}#graphs table{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}#graphs th,#graphs td{text-align:right;padding:3px 16px 3px 0;border-bottom:1px solid #cbd5e1;font-weight:400}#graphs th:first-child{text-align:left}#graphs thead th{color:#475569;font-size:13px}#graphs i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}#graphs .bad{color:#b91c1c;font-weight:600}#jobs{margin:0 0 2px}#jobs .say{font-variant-numeric:tabular-nums}
+#jobs{margin:0 0 2px}#jobs .say{font-variant-numeric:tabular-nums}
 </style>
 <nav><a href="/">SCARA (team code)</a><a href="/arm" aria-current=page>New robot arm (3D)</a></nav>
 <div id=stage><canvas id=c aria-label="3D view of the robot arm"></canvas><div id=eye hidden></div></div>
@@ -23,10 +23,9 @@ label{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:cente
 <p>Drag to look around, scroll to zoom. With Moving view on, the picture also turns and moves closer by itself to follow the arm. The x, y and z sliders move the wrist to a point and keep the hand hanging down. The arm stops by itself before it touches the floor or its own base.</p>
 <script type=module>
 import{cameraControl}from'/web/camera.js';
-import{LOADS,handLoad,ease,loadMenu,dist,inv,upright}from'/web/load.js';
+import{LOADS,handLoad,clinging,ease,loadMenu,dist,inv,upright}from'/web/load.js';
 import{torquePanel}from'/web/torque.js';
 import{movingView}from'/web/view.js';
-import{liveGraphs}from'/web/graph.js';
 import{recorder,pointAt}from'/web/replay.js';
 const D=Math.PI/180,$=i=>document.getElementById(i),S={},LIM={j1:[-170,170,'Base'],j2:[-45,80,'Shoulder'],j3:[-60,45,'Elbow'],j4:[-180,180,'Forearm roll'],j5:[0,110,'Wrist'],grip:[0,1,'All fingers'],f0:[.15,.6,'Thumb'],f1:[0,1,'Index'],f2:[0,1,'Middle'],f3:[0,1,'Ring'],f4:[0,1,'Little'],x:[-600,600,'Wrist x mm'],y:[-600,600,'Wrist y mm'],z:[250,850,'Wrist z mm']};
 const all=c=>({f0:c,f1:c,f2:c,f3:c,f4:c}),gripAll=g=>all(.15+.45*g*g*(3-2*g)),HOME={j1:0,j2:-12,j3:45,j4:0,j5:33,...all(.15)};let goal={...HOME},cur={...HOME},covers=true,t0=0,M,W=[];
@@ -151,26 +150,27 @@ const R=recorder({bar:$('jobs'),key:'arm-recording',L,sample:()=>[...KEYS.map(k=
 let span=null;const spanOf=()=>{if(span?.l!==L.load){let lo=9e9,hi=0;for(let r=260;r<=600;r+=2)if(overAt([r/1000,0],low())&&overAt([r/1000,0],Math.min(high(),low()+60))){lo=Math.min(lo,r);hi=r}span={l:L.load,lo:lo+2,hi:hi-2}}return span};
 // Camera with a load. Away from the load the arm moves exactly as it does without one. Over the load, or while holding it, lowering the palm
 // (or pointing the forearm down) tilts the hand forward and takes it down to the floor; raising it goes back the same way.
-let sink=0,sinkT=0,off=[0,0],back=0;
+let sink=0,sinkT=0,off=[0,0],back=0;const loose=clinging(.035,.03,.125),leave=clinging(.035,.03,.1);
 const steer=handLoad({L,busy:()=>!!job,lower:mode=>mode=='palm'?'lower your palm':'point your forearm down',follow:(d,shut,now)=>{
  const palm=d.mode=='palm',m=palm?d.hand?.move:d.arm?.parts;if(!m)return null;const g0=fromCamera(d,goal);if(!g0)return null;
  const s=spanOf(),size=q=>Math.hypot(q[0],q[1]),dir=q=>Math.atan2(q[1],q[0]),w=pose(g0),a=w[idx('Index_1')],b=w[idx('Little_1')];let p=[(a[12]+b[12])/2,(a[13]+b[13])/2];
  // the whole arm chooses the direction only; how far out is always where the rings are
  if(!palm){const t=g0.j1*D;p=[.466*Math.cos(t),.466*Math.sin(t)]}
- const here=[L.m[12],L.m[13]],gap=(q,o=[0,0])=>palm?Math.hypot(p[0]+o[0]-q[0],p[1]+o[1]-q[1]):Math.abs(dir([p[0]+o[0],p[1]+o[1]])-dir(q))*.466,rim=HOOK()?.17:.085;
+ const here=[L.m[12],L.m[13]],gap=(q,o=[0,0])=>palm?Math.hypot(p[0]+o[0]-q[0],p[1]+o[1]-q[1]):Math.abs(dir([p[0]+o[0],p[1]+o[1]])-dir(q))*.466,rim=HOOK()?.075:.055;
  let c,q,ring='';
- if(L.held){p=[p[0]+off[0],p[1]+off[1]];const k=lim(size(p),s.lo/1000,s.hi/1000)/(size(p)||1);p=[p[0]*k,p[1]*k];const R=L.rings(),i=gap(R[0])<gap(R[1])?0:1,e=1-ease(gap(R[i]),.05,.1);q=[p[0]+(R[i][0]-p[0])*e,p[1]+(R[i][1]-p[1])*e];if(e>.9)ring=i?'green':'blue';c=1}
+ if(L.held){p=[p[0]+off[0],p[1]+off[1]];const k=lim(size(p),s.lo/1000,s.hi/1000)/(size(p)||1);p=[p[0]*k,p[1]*k];const R=L.rings(),i=gap(R[0])<gap(R[1])?0:1,e=leave(gap(R[i]),sink>.5,!shut)?0:1-ease(gap(R[i]),.05,.1);q=[p[0]+(R[i][0]-p[0])*e,p[1]+(R[i][1]-p[1])*e];if(e>.9)ring=i?'green':'blue';c=1}
  else{c=1-ease(gap(here),rim,rim+.05);q=here;off=[here[0]-p[0],here[1]-p[1]]}
  // how far the user has gone down, 0 to 1; slow enough for every joint to keep up, and back up a little after touching the load
- const y=palm?485+15*m[1]:0,want=c*(palm?1-ease(y,385,430):1-ease(m.slope,-12,18)),dt=Math.min(.1,Math.max(0,(now-sinkT)/1000));sinkT=now;if(held=='load')back=.25;back=Math.max(0,back-dt);sink+=lim((back?0:want)-sink,-1.1*dt,1.1*dt);
+ const free=!L.held&&loose(gap(here),sink>0&&c>0,shut);
+ const y=palm?485+15*m[1]:0,want=!free&&shut!=L.held&&c>.9&&sink>=.9?1:(free?0:c)*(palm?1-ease(y,385,430):1-ease(m.slope,-12,18)),dt=Math.min(.1,Math.max(0,(now-sinkT)/1000));sinkT=now;if(held=='load')back=.25;back=Math.max(0,back-dt);sink+=lim((back?0:want)-sink,(free?-2:-1.1)*dt,1.1*dt);
  // while it goes down the free pose waits above the load
  const top=palm?Math.max(y,430,L.held&&HOOK()?480:400+L.load.h*1000):Math.max(m.slope,18),e=palm?{...d,hand:{...d.hand,move:[m[0],m[1]+((top-485)/15-m[1])*c,m[2]]}}:{...d,arm:{...d.arm,parts:{...m,slope:m.slope+(top-m.slope)*c}}};
  let g=fromCamera(e,goal)||g0;const u=Math.min(1,sink*2),v=Math.max(0,sink*2-1),z0=palm&&L.held?Math.min(high(),top):high(),z=z0+(low()+(L.held?.4:0)-z0)*v,o=u>0&&over(q,z);
  if(o)for(const k of['j1','j2','j3','j4','j5'])g[k]+=(o[k]-g[k])*u;
- const f=L.held?shut?fingers(cur):open():shut&&sink>.97?{...open(),...shutFor()}:open(),f0=L.held?1:u;
+ const f=L.held?shut||sink>=.9&&sink<.985?fingers(cur):open():shut&&sink>.97?{...open(),...shutFor()}:open(),f0=L.held?1:u;
  for(const k in f)g[k]+=(f[k]-g[k])*f0;
  held='';if(route.length&&(L.held||sink>0))route=[];goal=g;
- return{c,s:sink,far:!L.held&&!(over(here,high())&&over(here,low())),p:c>.6?q:p,ring,to:[(dir(here)-dir(p))*.45,palm?size(here)-size(p):0]}}});window.steer=steer;
+ return{c:free?0:c,s:sink,far:!L.held&&!(over(here,high())&&over(here,low())),p:c>.6&&!free?q:p,ring,to:[(dir(here)-dir(p))*.45,palm?size(here)-size(p):0]}}});window.steer=steer;
 // a job that waits for a motor that cannot do it ends after 3 seconds without movement
 function watch(dt){if(!job||!mark||KEYS.some(k=>Math.abs(cur[k]-mark[k])>(fing(k)?.02:.5))){mark={...cur};still=0}else if(weak&&(still+=dt)>3){job=null;route=[];still=0;L.msg='The arm stopped, because a motor is too weak.'}}
 const tick=dt=>{jdt=dt;clock+=dt;const dv=window.T?.drive(pose(cur),L.load,L.held);weak=!!dv&&dv.some(d=>d.f<1);watch(dt);if(job&&job.next().done)job=null;drv=weak?dv:null;const r=advance(cur,dt);drv=null;cur=r[0];R.step(dt);R.check(job);if(r[1]&&!job)held=r[1];loadStep(dt)};
@@ -195,12 +195,12 @@ function draw(){W=pose(cur);const[V,E,w,h]=view();gl.viewport(0,0,w,h);gl.clearC
 // wrist x, y, z, grip, seconds
 const HV=[[330,-130,520,0,0],[330,-130,425,0,1.4],[330,-130,425,1,1.2],[330,-130,560,1,1.2],[330,200,560,1,2],[330,200,425,1,1.3],[330,200,425,0,1.1],[330,200,560,0,1.2],[330,-130,520,0,2]];const LEN=HV.reduce((a,p)=>a+p[4],0);
 export function demoAt(s){s%=LEN;for(let i=1;i<HV.length;i++){if(s<=HV[i][4]){const f=s/HV[i][4],e=f*f*(3-2*f),p=HV[i-1].map((v,k)=>v+(HV[i][k]-v)*e);return{...ik(p[0],p[1],p[2]),...gripAll(p[3])}}s-=HV[i][4]}}
-let graphs=null,last=0,shown=0,route=[],held='',drag=false;
+let last=0,shown=0,route=[],held='',drag=false;
 const lift=()=>{const a={...cur,j2:Math.min(cur.j2,0),j3:Math.min(cur.j3,-10),j5:Math.max(cur.j5,60)};return[a,{...HOME,j1:cur.j1,j2:-10,j3:10,j5:20}]};
 const near=(a,b)=>KEYS.every(k=>Math.abs(a[k]-b[k])<.01);
 function advance(q,dt){if(route.length&&near(q,route[0]))route.shift();const to=route[0]||goal;const[n,why]=step(q,to,dt);if(why&&!drv?.some(d=>d.sink)){if(!route.length)goal={...n};else route.shift()}return[n,why]}
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(t0){if(route.length)t0=t;goal=demoAt((t-t0)/1000)}
- tick(dt);L.show(!!job);const tip=pose(cur)[idx('Index_1')];MV.step(dt,{turn:cur.j1,tip:[tip[12],tip[13],tip[14]],mid:[.35,0,.3],load:L.load&&[L.m[12],L.m[13],L.m[14]+L.load.h],demo:!!t0,gentle:eye.on(),hold:!!dr});draw();if(window.T){const q=JS.map(k=>cur[k]);graphs??=liveGraphs({after:$('warn'),joints:['Base','Shoulder','Elbow','Forearm roll','Wrist'],motors:['Base','Shoulder','Elbow','Forearm roll','Wrist','Finger motor']});graphs.push(dt,q,T.use(W,q,dt,L.load,L.held));graphs.draw();T.show(L.load,L.held,W,pose(goal))}
+ tick(dt);L.show(!!job);const tip=pose(cur)[idx('Index_1')];MV.step(dt,{turn:cur.j1,tip:[tip[12],tip[13],tip[14]],mid:[.35,0,.3],load:L.load&&[L.m[12],L.m[13],L.m[14]+L.load.h],demo:!!t0,gentle:eye.on(),hold:!!dr});draw();window.T?.show(L.load,L.held,W,pose(goal));
  if(t-shown>100){shown=t;const p=fk(cur),[low]=hits(W);$('info').textContent=`Wrist at x ${p[0].toFixed(0)}, y ${p[1].toFixed(0)}, z ${p[2].toFixed(0)} mm. Lowest point of the hand ${(low*1000).toFixed(0)} mm above the floor.${weak?' A weak motor slows the arm.':''}`;$('warn').textContent=msg||(held?`Stopped just before touching the ${held}.`:'');if(!drag)sync()}
  requestAnimationFrame(frame)}
 let msg='';

@@ -69,17 +69,12 @@ export async function torquePanel({box,arm,nodes,pose,home,poses,hang,hook,hookF
  const drive=(W,l,held)=>{const p=held1(l,held),{hold,most}=need(set,p,W,+S.value);return set.joints.map((j,k)=>{const h=Math.abs(hold[k]),left=j.give-h,more=most[k]-h;let sink=0;
   if(left<0){const M=Math.abs(dynamics(set.joints,p,W,own1,own1.map((_,i)=>i==k?1:0),0)[k]);sink=-Math.sign(hold[k])*Math.min(1.2,-left/M*.25)}return{name:j.name,hold:hold[k],give:j.give,f:left>=more?1:Math.max(0,left/more),sink}})};
  const liftDrive=kg=>{const h=lift(kg,0),left=set.lift.give-h,more=lift(kg,set.lift.acc)-h;return{name:'Lift',hold:h,give:set.lift.give,f:left>=more?1:Math.max(0,left/more),sink:left<0?.03:0}};
- // live load of every motor in per cent: holding, moving and speeding up. Speed and acceleration are read from the picture, so they
- // are smoothed and kept within what the table assumes.
- let q0=null,v0=null;const cap=(x,m)=>Math.max(-m,Math.min(m,x));
- const use=(W,q,dt,l,held)=>{const r=q.map(a=>a*Math.PI/180);if(!q0||dt<=0){q0=r;v0=r.map(()=>0);if(dt<=0)return set.joints.map(()=>0)}const e=1-Math.exp(-dt/.25),v=v0.map((o,i)=>o+((r[i]-q0[i])/dt-o)*e),a=v.map((x,i)=>cap((x-v0[i])/dt,+S.value));q0=r;v0=v;
-  const t=dynamics(set.joints,held1(l,held),W,v.map(x=>cap(x,set.speed)),a),o=set.joints.map((j,k)=>Math.abs(t[k])/j.give*100);if(set.lift)o.push(lift(held?l.kg:0,0)/set.lift.give*100);o.push(held&&l?each(l,0)/set.grip.give*100:0);return o};
  // lowest Motor torque with which the joints (or the lift) can carry this load through a pick and drop, with 10% to spare
  const carry={},carries=l=>{const n=l.name+l.kg;return carry[n]??=Math.max(set.lift?lift(l.kg,0)/base[set.joints.length]*1.1:0,...ways(l).map(q=>{const h=dynamics(set.joints,held1(l,true),pose(q),own1,own1);return Math.max(...h.map((t,k)=>Math.abs(t)/base[k]))*1.1}))};
  // the same margin as the table: 1 means the motor can only just hold the load
  const power=(l,n=4)=>{const m=n?set.grip.give/each(l,+S.value*(arm=='scara'?.5:.62),n):0;return{use:m,peak:m*set.grip.peak}};
  X.oninput();
- return{drive,liftDrive,use,carries,power,result,worst,need:(W,acc,kg=0)=>need(set,kg?[...lumps,loadLump(kg)]:lumps,W,acc),lumps,own,set,end,show(load,held,W,aim){const t=performance.now();if(t-at<200)return;at=t;
+ return{drive,liftDrive,carries,power,result,worst,need:(W,acc,kg=0)=>need(set,kg?[...lumps,loadLump(kg)]:lumps,W,acc),lumps,own,set,end,show(load,held,W,aim){const t=performance.now();if(t-at<200)return;at=t;
   const k=load?Math.max(.1,Math.ceil(Math.max(+X.value/power(load).use,carries(load))*10-1e-6)/10):0,n=!load?'':+X.value>=k?'Strong enough to pick up this load.':`Too weak for this load. Move the slider to ${k.toFixed(1)} or more.`;if(N.textContent!=n){N.textContent=n;N.className=n[0]=='T'?'bad':'ok'}
   // a motor that cannot hold the arm where it should be: say so and offer the torque it needs
   const soft=(aim?drive(aim,load,held):[]).concat(set.lift?[liftDrive(held?load.kg:0)]:[]).filter(d=>Math.abs(d.hold)>d.give).sort((a,b)=>Math.abs(b.hold)/b.give-Math.abs(a.hold)/a.give)[0];

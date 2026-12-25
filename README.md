@@ -28,7 +28,7 @@ What you can do on both tabs:
 * **Move the arm** with the mouse (SCARA), with the sliders (new robot arm) or with your camera.
 * **Pick and drop.** Choose a load, then press *Pick and drop*, or *Pick up* and choose where to drop it. Some loads stand, some lie on their side, and the robot arm also has buckets that need all five fingers.
 * **Change the motor torque** from 0.1 to 8 times the design. If the grip is too weak, the load drops. If the other motors are too weak, the arm slows down or sinks. The page says how much torque it needs.
-* **See the torque** each motor needs and can give, and **live graphs** of the joint angles and motor load.
+* **See the torque** each motor needs and can give.
 * **Record and replay.** Press *Record*, move the arm in any way, press *Stop recording*, then *Replay*. The arm repeats the job.
 * **Sorting job.** The arm sorts several objects by itself: round ones to the blue rings, square ones to the green rings. It is given the list; it does not see them.
 * Take the **covers** off to see the motors, run the **demo**, or let the **view** follow the arm.
@@ -101,7 +101,7 @@ model instead of the 2D window. In the browser, `gestures.py` reads the camera i
 | `kinematics/kinematics.py` | Member 2 | `fk(t1, t2)` and `ik(x, y)` for the planar two-link arm. See [its README](kinematics/README.md). |
 | `sim.py` | Member 3 | pygame drawing, speed-limited motion, workspace circles, gripper cue. |
 | `main.py`, `calibrate.py` | Member 4 | Main loop (mouse / camera mode) and camera calibration. |
-| `sim_browser.py`, `web/` | Member 4 | The 3D simulation: both arms, loads, torque, sorting, record and replay, graphs and the moving view. |
+| `sim_browser.py`, `web/` | Member 4 | The 3D simulation: both arms, loads, torque, sorting, record and replay, and the moving view. |
 | `gestures.py` | Members 1 and 4 | Palm and full-arm camera modes for the browser. |
 | `cad/` | Member 4 | Blender models, STEP file, renders, drawings, parts lists. |
 | `docs/` | all | Report sections. Start at [docs/report.md](docs/report.md). |

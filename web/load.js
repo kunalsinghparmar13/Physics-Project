@@ -120,6 +120,12 @@ export const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(le
 // follow(reading, shut, now) moves the arm and returns {c: how well it is over the load or ring, s: how far it is lowered (0 to 1), p: point
 // over the floor, to: [right, forward] still to go in metres, ring}; busy() while a button does the work.
 export const ease=(v,a,b)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+// The arm lines up with a load by itself, but must not cling to it: once the hand has moved `step` metres away from the
+// closest point it had reached, the load is let go until the hand is right over it again or has left the area.
+export function clinging(step,centre,edge){let least=9,free=false;return(gap,on,shut)=>{
+ if(free&&(gap<centre||gap>edge)){free=false;least=9}
+ if(!on||shut)least=9;else if(!free){least=Math.min(least,gap);if(gap>least+step)free=true}
+ return free&&!shut}}
 export function handLoad({L,follow,busy,lower}){
  let load=null,closed=false,armed=false,had=false,t0=0;
  const steer=(d,now=performance.now())=>{
