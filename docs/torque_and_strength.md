@@ -79,13 +79,13 @@ The page compares the force the gripper can keep up with the force the load need
 
 With the motors above, the limit is about 100 g for the SCARA gripper and 80 g for the thumb and index finger. The **Motor torque** slider makes every motor weaker or stronger, from 0.1 to 8 times the design. Lower it until the grip cannot hold a load and the load drops. The steel cylinder is held from about 3.9 on the SCARA and 4.9 on the robot arm. Stronger motors would be bigger and heavier; that weight is not counted, and shafts, cords and gears were not checked for the extra torque.
 
-Lowest **Motor torque** setting that holds each load (1 is the design). Below it, the load drops:
+Lowest **Motor torque** setting with which each load can be picked up and carried (1 is the design). Below it, the grip fails and the load drops, or the arm cannot lift itself (see *Weak motors* below):
 
 | SCARA | Setting | Robot arm | Setting |
 |---|---|---|---|
-| Test tube, 20 g | 0.3 | Table tennis ball, 2.7 g | always held |
-| Glue stick, 40 g | 0.5 | Marker pen, 15 g | 0.2 |
-| Cardboard box, 50 g | 0.5 | AA battery, 23 g | 0.3 |
+| Test tube, 20 g | 0.3 | Table tennis ball, 2.7 g | 0.4, for the arm itself |
+| Glue stick, 40 g | 0.5 | Marker pen, 15 g | 0.4, for the arm itself |
+| Cardboard box, 50 g | 0.5 | AA battery, 23 g | 0.4, for the arm itself |
 | Wooden block, 73 g | 0.7 | Glue stick, 30 g | 0.4 |
 | Candle, 80 g | 0.8 | Cardboard box, 30 g | 0.4 |
 | Medicine bottle, 120 g | 1.2 | Wooden block, 35 g | 0.5 |
@@ -102,8 +102,8 @@ Loads lying down:
 
 | SCARA | Setting | Robot arm | Setting |
 |---|---|---|---|
-| Plastic pipe, 45 g | 0.5 | Marker pen, 15 g | 0.2 |
-| Juice bottle, 90 g | 0.9 | AA battery, 23 g | 0.3 |
+| Plastic pipe, 45 g | 0.5 | Marker pen, 15 g | 0.4, for the arm itself |
+| Juice bottle, 90 g | 0.9 | AA battery, 23 g | 0.4, for the arm itself |
 | D battery, 140 g | 1.4 | Wooden block, 34 g | 0.5 |
 | Wooden block, 156 g | 1.5 | Medicine bottle, 45 g | 0.6 |
 | | | Aluminium cylinder, 134 g | 1.7 |
@@ -123,6 +123,22 @@ The robot arm's bucket of sand weighs 600 g. Four fingers hook under its handle 
 With **Motor torque** at 1.2 or more, three fingers are enough. The four fingers are assumed to share the weight equally, and only the first knuckle is counted. Torque for the bucket is worked out with the hand hanging down.
 
 This is a simple model: friction is 0.5 for every load, the 0.7 s is chosen, and loads never tip over: they land the way they were held.
+
+## Weak motors: slowing down and sinking
+
+A weak grip is not the only thing that changes the movement. For every joint, the page works out the torque needed to hold still and the torque needed to move normally.
+
+- **Enough torque:** the joint moves at normal speed. This is the case nearly everywhere at the design torque.
+- **Enough to hold, not enough to move normally:** the joint moves slower against its load. Share of normal speed = torque left after holding / extra torque needed to move.
+- **Not enough to hold:** the joint sinks. Speed = missing torque / inertia x 0.25 s, at most 1.2 rad/s. The 0.25 s stands for friction in the gearbox and is chosen, not measured. The arm still stops before it touches the floor.
+
+Example: with the arm stretched out so that the shoulder needs 22.5 N·m, a **Motor torque** of 0.4 gives 0.4 x 36 = 14.4 N·m, so the shoulder sinks.
+
+The SCARA's shoulder and elbow turn flat and hold no weight, so weak motors make them slower but they never sink. Only its lift can: the shaft and gripper need 0.024 N·m on the screw, and at 0.1 the motor gives 0.013. The team's `sim.py` still works out the angles; the 3D page follows them more slowly.
+
+## Live graphs
+
+The left graph shows the joint angles. The right one shows the torque each motor uses, as a percentage of what it can give, over the last 20 seconds. It includes holding, moving and speeding up. Speed and acceleration are taken from the movement on screen, smoothed, and kept within the values used in the table. Above 100%, the motor is too weak. The graph is cut off at 150%, but the numbers below it are not.
 
 ## Strength
 

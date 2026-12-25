@@ -7,14 +7,16 @@ canvas{display:block;width:100%;height:min(62vh,640px);border:1px solid #cbd5e1;
 #stage{position:relative}#eye{position:absolute;left:10px;top:10px;width:min(38%,300px);font-size:13px;pointer-events:none}
 #loads{margin:10px 0 2px}#loads select{font:inherit;padding:6px 8px;margin:0 6px 8px 4px;border:1px solid #94a3b8;border-radius:6px;background:#fff;color:inherit}#loads label{display:inline}button:disabled{opacity:.45;cursor:default}#drop:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:10px 12px;border:1px solid #166534;border-radius:8px;background:#f0fdf4;color:#14532d}#drop b{flex:1 1 100%}#drop button{margin:0}#fail:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0;padding:10px 12px;border:1px solid #166534;border-radius:8px;background:#f0fdf4;color:#14532d}#fail.bad{border-color:#b91c1c;background:#fef2f2;color:#7f1d1d}#fail span{flex:1 1 260px}#fail button{margin:0}#fail button[hidden]{display:none}#power{margin-top:10px}#power label{display:inline}#power input{width:min(300px,45vw);vertical-align:middle}#power output{margin-left:8px;font-variant-numeric:tabular-nums}#needs{min-height:1.4em}#needs.ok{color:#166534}#needs.bad{color:#b91c1c}#torque{margin:6px 0 12px}#torque summary{cursor:pointer;font-weight:600;padding:6px 0}#torque label{display:inline}#torque input[type=range]{width:170px;vertical-align:middle}#torque output{margin-left:8px;font-variant-numeric:tabular-nums}#torque .wide{overflow-x:auto}#torque table{border-collapse:collapse;font-variant-numeric:tabular-nums}#torque th,#torque td{text-align:right;padding:5px 12px 5px 0;border-bottom:1px solid #cbd5e1;vertical-align:top;white-space:nowrap}#torque th:first-child{text-align:left;white-space:normal;min-width:150px}#torque small{display:block;font-weight:400;color:#475569}#torque .ok{color:#166534;font-weight:600}#torque .bad{color:#b91c1c;font-weight:600}#torque p{margin:8px 0;max-width:75ch}#torque .note{font-size:13px;color:#475569}#linfo{font-variant-numeric:tabular-nums}
 #info{margin:10px 0 4px;font-variant-numeric:tabular-nums}#warn{color:#b91c1c;font-weight:600;min-height:1.4em}
+#graphs{margin:6px 0 12px}#graphs summary{cursor:pointer;font-weight:600;padding:6px 0}#graphs .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px 16px}#graphs figure{margin:0;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px 8px 4px}#graphs figcaption{font-size:13px;font-weight:600;margin:0 0 4px 2px}#graphs .keys{display:inline-flex;flex-wrap:wrap;gap:4px 16px;margin:8px 16px 4px 0;font-size:13px}#graphs button{padding:4px 10px;margin:4px 12px 4px 0;font-size:13px}#graphs .nums{display:inline-block;vertical-align:top}#graphs .nums summary{font-weight:400;font-size:13px}#graphs canvas{height:130px;border:0;border-radius:0;cursor:default;touch-action:pan-y}#graphs table{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}#graphs th,#graphs td{text-align:right;padding:3px 16px 3px 0;border-bottom:1px solid #cbd5e1;font-weight:400}#graphs th:first-child{text-align:left}#graphs thead th{color:#475569;font-size:13px}#graphs i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}#graphs .bad{color:#b91c1c;font-weight:600}#jobs{margin:0 0 2px}#jobs .say{font-variant-numeric:tabular-nums}
 </style>
 <nav><a href="/" aria-current=page>SCARA (team code)</a><a href="/arm">New robot arm (3D)</a></nav>
 <div id=stage><canvas id=c aria-label="3D view of the SCARA arm with its gripper"></canvas><div id=eye hidden></div></div>
 <div id=info>Loading the model…</div><div id=warn role=status></div>
-<div id=loads></div><button id=auto aria-pressed=false>Start auto demo</button><button id=top aria-pressed=false>View from above</button><button id=cov aria-pressed=false>Covers off</button><button id=mv>Moving view: on</button><button id=cam aria-pressed=false>Use my camera</button><span id=modes></span>
+<div id=loads></div><div id=jobs><button id=sort>Sorting job</button></div><button id=auto aria-pressed=false>Start auto demo</button><button id=top aria-pressed=false>View from above</button><button id=cov aria-pressed=false>Covers off</button><button id=mv>Moving view: on</button><button id=cam aria-pressed=false>Use my camera</button><span id=modes></span>
 <div id=torque></div>
 <p>Move the mouse over the picture to move the arm. Hold the left button to close the gripper. Drag with the right button to look around, scroll to zoom. With Moving view on, the picture follows the arm in the demo, while it carries a load by itself and with the camera; it goes back to the normal view when you use the mouse.<br>
 <b>Load:</b> choose one, then press Pick and drop. Or press Pick up; once the gripper holds it, the drop buttons appear. Or use the mouse: hold the left button on the load to pick it up, move, and let go to put it down. With the camera on, close your hand over the load to pick it up and open it to put it down.<br>
+<b>Record and replay:</b> press Record, move the arm in any way, press Stop recording, then Replay. The load goes back to where it was and the arm repeats what you did. <b>Sorting job:</b> the arm puts round objects on the blue rings and square ones on the green rings. It is given the list of objects; it does not see them. <b>Weak motors:</b> lower Motor torque and the joints slow down; far too little and the shaft sinks.<br>
 <b>Camera:</b> choose a mode, press Use my camera and hold your open palm still for a second. With a load chosen, the text under the camera picture says what to do next. <b>Set start position</b> learns it again.<br>
 Link 1 is 300 mm, link 2 (under the white hood) is 200 mm. The red ring is the target. Covers off shows the motors and bearings.</p>
 <script type=module>
@@ -22,6 +24,8 @@ import{cameraControl}from'/web/camera.js';
 import{LOADS,handLoad,ease,loadMenu,dist,inv,upright}from'/web/load.js';
 import{torquePanel}from'/web/torque.js';
 import{movingView}from'/web/view.js';
+import{liveGraphs}from'/web/graph.js';
+import{recorder,pointAt}from'/web/replay.js';
 const D=Math.PI/180,$=i=>document.getElementById(i),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 let M,st={theta1:90,theta2:0,target:[0,.3],tip:[0,.5],closed:false,clamped:false},cur={t1:90,t2:0,z:0,f:[0]},down40=0,cover=true,last=0,live=true;
 const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o};
@@ -67,7 +71,7 @@ function seen(z=cur.z,g=cur.f[0]){const q=pose({...cur,z})[node('J3_Quill')],m=m
 // the load as a disc against the two jaws: how far it must move to be clear
 function shove(s){const r=wide(L.load);let best=[0,0];for(const k of[-1,1]){const a=k>0?s.half:-s.half-.031,b=a+.031,px=lim(s.x,a,b),py=lim(s.y,-.0112,.0112);let dx=s.x-px,dy=s.y-py,d=Math.hypot(dx,dy);if(d>=r)continue;
   if(d<1e-7){const o=[[a-r-s.x,0],[b+r-s.x,0],[0,-.0112-r-s.y],[0,.0112+r-s.y]];best=o.reduce((p,c)=>Math.hypot(...c)<Math.hypot(...p)?c:p)}else best=[best[0]+dx/d*(r-d),best[1]+dy/d*(r-d)]}return best}
-function loadStep(dt,shut){const l=L.load;let z=eye.on()&&!job?down40:zw;if(l&&L.held)z=Math.max(z,zGrab);let nz=cur.z+lim(z-cur.z,-.08*dt,.08*dt),g=cur.f[0]+lim(shut-cur.f[0],-3*dt,3*dt);
+function loadStep(dt,shut){const l=L.load;let z=eye.on()&&!job?down40:zw;const lf=window.T?.liftDrive(L.held?l.kg:0);if(lf?.sink)z=-.04;if(l&&L.held)z=Math.max(z,zGrab);let nz=cur.z+lim(z-cur.z,-(lf?.sink||.08)*dt,.08*(lf?.f??1)*dt),g=cur.f[0]+lim(shut-cur.f[0],-3*dt,3*dt);
  if(!l){cur.z=nz;cur.f=[g];return}
  if(L.held){g=Math.min(g,gap);cur.z=nz;cur.f=[g];L.follow(pose(cur)[node('J3_Quill')]);if(g<gap-.02){L.drop();return}
   const q=pose(cur)[node('J3_Quill')];if(L.slip(q,window.T?.power(l),dt)&&(L.landed||seen().lap<.003))lost();return}
@@ -84,13 +88,31 @@ function loadStep(dt,shut){const l=L.load;let z=eye.on()&&!job?down40:zw;if(l&&L
 function lost(){L.drop();L.lost=true;L.msg='It slipped: the gripper servo is too weak for this load.';job=open()}
 function*open(){zw=0;keep=false;while(cur.f[0]>.02&&!st.closed||cur.z<-.0005&&!eye.on())yield}
 const tcp=()=>{const q=pose(cur)[node('J3_Quill')];return[q[12],q[13]]},away=p=>Math.hypot(tcp()[0]-p[0],tcp()[1]-p[1]);
-function*go(p){const t=performance.now();while(away(p)>.0008){send(p[0],p[1],false);if(performance.now()-t>9000){L.msg='The arm cannot reach that point.';return false}yield}return true}
+function*go(p){const t=performance.now();while(away(p)>.0008){send(p[0],p[1],false);if(performance.now()-t>9000/slow){L.msg='The arm cannot reach that point.';return false}yield}return true}
 function*pick(){const p=[L.m[12],L.m[13]];if(!(yield*go(p)))return false;zw=-.04;while(cur.z>-.0395)yield;keep=true;while(!L.held&&cur.f[0]<.99)yield;if(!L.held){keep=false;L.msg='The gripper missed the load.'}for(let i=0;i<10;i++)yield;zw=0;while(cur.z<-.0005)yield;return L.held}
 function*place(p){if(L.load.stand){const q=L.rings().find(r=>Math.hypot(r[0]-p[0],r[1]-p[1])<.05);if(!q){L.msg='This one lies on a stand, so put it down at a ring.';return false}p=q}
  if(Math.hypot(...p)<.145+wide(L.load)*1.5){L.msg='Too close to the base to put it down. Move further out.';return false}if(!(yield*go(p)))return false;zw=-.04;while(cur.z>zGrab+.0004)yield;for(let i=0;i<6;i++)yield;keep=false;while(cur.f[0]>.02)yield;zw=0;while(cur.z<-.0005)yield;return true}
 function*both(){if(yield*pick())yield*place(L.other())}
 function*mouse(){if((yield*pick())&&!down)yield*place(tcp())}
 const begin=j=>{if(!L.load||job)return;stop();job=j};
+let jdt=0,slow=1,still=0,seenAt=null; // slow = speed left with weak motors (1 = normal)
+// a job that waits for a motor that cannot do it ends after 3 seconds without movement
+function watch(dt){const c=[cur.t1,cur.t2,cur.z*2000,cur.f[0]*50];if(!job||!seenAt||c.some((v,i)=>Math.abs(v-seenAt[i])>.5)){seenAt=c;still=0}else if(slow<1&&(still+=dt)>3){job=null;still=0;L.msg='The arm stopped, because a motor is too weak.'}}
+// --- replay: x, y of the tool, height, jaws shut, load held ---
+const tell=m=>R.say(m);
+function*replay(r){const P=r.pts,end=P[P.length-1][0];keep=false;zw=0;if(!(yield*go(P[0].slice(1,3))))return;let t=0,wait=0;tell('Replaying.');
+ while(t<end){const[x,y,z,shut,h]=pointAt(P,t),must=h>.5&&!L.held;send(x,y,false);zw=z;keep=shut>.5||h>.5;
+  if(must||away([x,y])>.02||Math.abs(cur.z-z)>.005&&!L.held){wait+=jdt;if(wait>(must?2:5)/slow){tell(must?'The gripper missed the load, so the replay stopped.':'The arm could not follow, so the replay stopped.');keep=false;zw=0;return}}else{wait=0;t+=jdt}
+  R.say(`Replaying ${t.toFixed(0)} of ${end.toFixed(0)} s.`);yield}
+ keep=P[P.length-1][5]>.5;zw=0;tell('Replay finished.')}
+// --- sorting job: everything stands on one arc. A carried load is only 40 mm up, so it goes round the inside of the others ---
+const ARC=.42,INNER=.24,POLAR=a=>[ARC*Math.cos(a),ARC*Math.sin(a)],PLACE=i=>(6.5+i*13.7+(i>2)*8.1+(i>8)*8.1)*D;
+function*sweep(a,b){const L0=Math.hypot(b[0]-a[0],(b[1]-a[1])*a[0]);for(let s=0;s<1;){const r=a[0]+(b[0]-a[0])*s,w=a[1]+(b[1]-a[1])*s,p=[r*Math.cos(w),r*Math.sin(w)];send(p[0],p[1],false);if(away(p)<.03)s=Math.min(1,s+.32*jdt/L0);yield}yield*go([b[0]*Math.cos(b[1]),b[0]*Math.sin(b[1])])}
+function*sort(){const t=performance.now(),n={r:0,s:0};for(let i=0;i<6;i++){L.take(i);L.msg=`Sorting ${i+1} of 6.`;const a=PLACE(3+i),round=L.load.kind!='box',b=PLACE(round?n.r:9+n.s);if(!(yield*pick())){L.msg='It slipped or was missed, so the sorting stopped.';return}
+  yield*sweep([ARC,a],[INNER,a]);yield*sweep([INNER,a],[INNER,b]);yield*sweep([INNER,b],[ARC,b]);if(!(yield*place(POLAR(b))))return;round?n.r++:n.s++;L.park(i)}
+ L.msg=`Sorted 6 objects in ${((performance.now()-t)/1000).toFixed(0)} s: ${n.r} round on blue, ${n.s} square on green.`}
+const quiet=()=>{stop();if(eye.on())eye.stop();keep=false;zw=0};
+$('sort').onclick=()=>{if(R.on)return R.say('Stop the recording first.');quiet();L.layout([5,4,7,6,5,4].map((n,i)=>{const p=POLAR(PLACE(3+i));return[n,...p,turnAt(...p)]}),[0,1,2,9,10,11].map(i=>[...POLAR(PLACE(i)),i<3?'blue':'green']));job=sort()};
 // a long load must lie across the jaws, so it is turned to the angle the gripper has at each ring (links 0.3 and 0.2 m)
 const RINGS=[[.25,.2],[-.25,.25]],turnAt=(x,y)=>{const e=Math.acos((x*x+y*y-.13)/.12);return Math.atan2(y,x)-Math.atan2(.2*Math.sin(e),.3+.2*Math.cos(e))+e};
 for(const l of LOADS.scara)if(l.lie)l.spots=RINGS.map(([x,y])=>[x,y,turnAt(x,y)]);
@@ -103,6 +125,8 @@ const steer=handLoad({L,busy:()=>!!job,lower:mode=>mode=='palm'?'lower your palm
  // close to the load or a ring the gripper eases sideways onto it; the height is always the user's
  if(!L.held)off=[here[0]-p[0],here[1]-p[1]];else p=[p[0]+off[0],p[1]+off[1]];const c=1-ease(gap(q),.06,.11),to=[here[0]-p[0],here[1]-p[1]];p=[p[0]+(q[0]-p[0])*c,p[1]+(q[1]-p[1])*c];
  send(p[0],p[1],shut);return{c:L.held?1:c,s:-cur.z/(L.held?.036:.04),p,ring:L.held&&c>.9?i?'green':'blue':'',to}}});window.steer=steer;
+const R=recorder({bar:$('jobs'),key:'scara-recording',L,sample:()=>{const p=tcp();return[p[0],p[1],cur.z,(job?keep:keep||st.closed)?1:0,L.held?1:0]},blocked:()=>L.held?'Put the load down first.':L.sorting?'Choose a load, or No load, first.':'',play:r=>{if(job)return null;quiet();L.choose(r.load);if(r.m)L.m=new Float32Array(r.m);return job=replay(r)}});window.R=R;
+let graphs=null;
 function draw(){W=pose(cur);const v=view(),q=W[M.nodes.findIndex(n=>n.name=='J3_Quill')],tz=q[14]+M.tcp[2];gl.viewport(0,0,v.w,v.h);gl.clearColor(.56,.62,.69,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.uniformMatrix4fv(uV,false,v.V);gl.uniform3fv(uE,v.E);
  const strip=(o,g,m,c=[0,0,0])=>{gl.uniform1f(uG,g);gl.uniformMatrix4fv(uM,false,m);gl.uniform3fv(uC,c);gl.bindVertexArray(o.v);gl.vertexAttrib3f(1,0,0,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,o.n)};
  strip(floor,1,put(0,0,0));for(const r of reach)strip(r,2,put(0,0,.001),[.86,.9,.95]);strip(mark,2,put(st.target[0],st.target[1],tz),[.86,.05,.05]);strip(mark,2,put(st.target[0],st.target[1],.002),[.86,.05,.05]);gl.uniform1f(uG,0);
@@ -110,9 +134,11 @@ function draw(){W=pose(cur);const v=view(),q=W[M.nodes.findIndex(n=>n.name=='J3_
  for(const d of M.draws){if(d.cover&&!cover)continue;gl.uniformMatrix4fv(uM,false,W[d.node]);gl.uniform3fv(uC,d.color);gl.uniform1f(uR,d.metal);gl.bindVertexArray(d.vao);gl.drawElements(gl.TRIANGLES,d.count,gl.UNSIGNED_INT,0)}}
 // the angles come from the team's simulation, which already limits the joint speed
 async function poll(){for(;;){try{const s=await fetch('/state').then(r=>r.json());if('theta1' in s)st=s;live=true}catch{live=false;await new Promise(r=>setTimeout(r,500))}await new Promise(r=>setTimeout(r,20))}}
-function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;const e=1-Math.exp(-dt*25);cur.t1+=(st.theta1-cur.t1)*e;cur.t2+=(st.theta2-cur.t2)*e;
- if(eye.on()&&st.closed)keep=false;if(job&&job.next().done)job=null;loadStep(dt,keep||st.closed&&!job?1:0);L.show(!!job);MV.step(dt,{turn:1.6*(108-Math.atan2(st.tip[1],st.tip[0])/D),tip:[st.tip[0],st.tip[1],.09+cur.z],mid:[0,.25,.09],load:L.load&&[L.m[12],L.m[13],L.m[14]+L.load.h],demo:!!t0,gentle:eye.on(),hold:!!look||down,flat:cam.el>85||!t0&&!job&&!eye.on()});draw();window.T?.show(L.load,L.held,W);
- $('info').textContent=`Shoulder ${st.theta1.toFixed(1)}°, elbow ${st.theta2.toFixed(1)}°. Tip at x ${(st.tip[0]*1000).toFixed(0)}, y ${(st.tip[1]*1000).toFixed(0)} mm. Gripper ${L.held?'holding the load':cur.f[0]>.5?'closed':'open'}${cur.z<-.0005?`, lowered ${(-cur.z*1000).toFixed(0)} mm`:''}.`;
+function frame(t){const dt=jdt=Math.min(.05,(t-last)/1000);last=t;const e=1-Math.exp(-dt*25),dv=window.T?.drive(W.length?W:pose(cur),L.load,L.held);slow=dv?Math.min(dv[0].f,dv[1].f,Math.max(.05,window.T.liftDrive(L.held?L.load.kg:0).f)):1;
+ // the angles come from the team's simulation; a weak motor follows them more slowly
+ ['t1','t2'].forEach((k,i)=>{const d=((i?st.theta2:st.theta1)-cur[k])*e,f=dv?dv[i].f:1,m=172*f*dt;cur[k]+=f<1?lim(d,-m,m):d});watch(dt);
+ if(eye.on()&&st.closed)keep=false;if(job&&job.next().done)job=null;loadStep(dt,keep||st.closed&&!job?1:0);R.step(dt);R.check(job);L.show(!!job);MV.step(dt,{turn:1.6*(108-Math.atan2(st.tip[1],st.tip[0])/D),tip:[st.tip[0],st.tip[1],.09+cur.z],mid:[0,.25,.09],load:L.load&&[L.m[12],L.m[13],L.m[14]+L.load.h],demo:!!t0,gentle:eye.on(),hold:!!look||down,flat:cam.el>85||!t0&&!job&&!eye.on()});draw();if(window.T){graphs??=liveGraphs({after:$('warn'),joints:['Shoulder','Elbow'],motors:['Shoulder','Elbow','Lift','Gripper servo']});graphs.push(dt,[cur.t1,cur.t2],T.use(W,[cur.t1,cur.t2],dt,L.load,L.held));graphs.draw();T.show(L.load,L.held,W)}
+ $('info').textContent=`Shoulder ${cur.t1.toFixed(1)}°, elbow ${cur.t2.toFixed(1)}°. Tip at x ${(tcp()[0]*1000).toFixed(0)}, y ${(tcp()[1]*1000).toFixed(0)} mm. Gripper ${L.held?'holding the load':cur.f[0]>.5?'closed':'open'}${cur.z<-.0005?`, lowered ${(-cur.z*1000).toFixed(0)} mm`:''}.${slow<.995?` Weak motors: ${Math.round(slow*100)}% of normal speed.`:''}`;
  $('warn').textContent=live?st.clamped?'The target is out of reach, so the arm goes as near as it can.':'':'The simulation has stopped. Start sim_browser.py again.';requestAnimationFrame(frame)}
 let next=null,busy=false,down=false,t0=0,look=null;
 async function send(x,y,d){next=[400+700*x,560-700*y,d];if(busy)return;busy=true;while(next){const n=next;next=null;await fetch('/mouse',{method:'POST',body:JSON.stringify({x:n[0],y:n[1],down:n[2]})}).catch(()=>{})}busy=false}
@@ -120,15 +146,15 @@ async function send(x,y,d){next=[400+700*x,560-700*y,d];if(busy)return;busy=true
 function spot(e,h=.0895){const r=$('c').getBoundingClientRect(),v=view(),a=((e.clientX-r.left)/r.width*2-1)/(v.f*v.k),b=(1-(e.clientY-r.top)/r.height*2)/v.f,d=[0,1,2].map(i=>v.x[i]*a+v.y[i]*b-v.z[i]);if(d[2]>-.02)return null;const s=(h-v.E[2])/d[2];return[v.E[0]+d[0]*s,v.E[1]+d[1]*s]}
 const at=e=>{const p=M&&!job&&spot(e);if(p)send(p[0],p[1],down)};
 function stop(){t0=0;$('auto').textContent='Start auto demo';$('auto').setAttribute('aria-pressed',false)}
-const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'scara',load:()=>L.load,onStop:()=>{L.aim=null},onStart:()=>{steer.reset();stop();job=null;zw=0;down40=0},onTarget:d=>{if(L.load)return steer(d);height(d)}});
+const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'scara',load:()=>L.load,onStop:()=>{L.aim=null},onStart:()=>{if(L.sorting)L.choose('');steer.reset();stop();job=null;zw=0;down40=0},onTarget:d=>{if(L.load)return steer(d);height(d)}});
 const c=$('c');c.oncontextmenu=e=>e.preventDefault();
-c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(e.button){look=[e.clientX,e.clientY];return}if(eye.on())return;stop();down=true;if(M&&L.load&&!L.held&&!job&&[0,.2,.4,.6,.8,1].some(k=>{const p=spot(e,k*L.load.h);return p&&Math.hypot(p[0]-L.m[12],p[1]-L.m[13])<wide(L.load)+.012})){L.msg='';job=mouse();return}at(e)};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(e.button){look=[e.clientX,e.clientY];return}if(eye.on())return;stop();down=true;if(M&&L.load&&!L.sorting&&!L.held&&!job&&[0,.2,.4,.6,.8,1].some(k=>{const p=spot(e,k*L.load.h);return p&&Math.hypot(p[0]-L.m[12],p[1]-L.m[13])<wide(L.load)+.012})){L.msg='';job=mouse();return}at(e)};
 c.onpointermove=e=>{if(look){cam.az-=(e.clientX-look[0])*.4;cam.el=lim(cam.el+(e.clientY-look[1])*.4,2,89);look=[e.clientX,e.clientY];above(false);return}if(!t0&&!eye.on())at(e)};
-c.onpointerup=c.onpointercancel=e=>{look=null;if(down){down=false;at(e);if(L.held&&!job&&M){const p=spot(e);L.msg='';job=place(p&&st.clamped===false?p:tcp())}}};
+c.onpointerup=c.onpointercancel=e=>{look=null;if(down){down=false;at(e);if(L.held&&!L.sorting&&!job&&M){const p=spot(e);L.msg='';job=place(p&&st.clamped===false?p:tcp())}}};
 c.onwheel=e=>{e.preventDefault();cam.d=lim(cam.d*Math.exp(e.deltaY*.001),.5,5)};
 const above=on=>{$('top').setAttribute('aria-pressed',on)};$('top').onclick=()=>{const on=$('top').getAttribute('aria-pressed')!='true';above(on);cam={...(on?ABOVE:SIDE)}};
 $('cov').onclick=()=>{cover=!cover;$('cov').setAttribute('aria-pressed',!cover)};
-$('auto').onclick=()=>{if(t0){stop();return}if(eye.on())eye.stop();if(job||L.held)L.choose('');t0=performance.now();$('auto').textContent='Stop auto demo';$('auto').setAttribute('aria-pressed',true)};
+$('auto').onclick=()=>{if(t0){stop();return}if(eye.on())eye.stop();if(job||L.held||L.sorting)L.choose('');t0=performance.now();$('auto').textContent='Stop auto demo';$('auto').setAttribute('aria-pressed',true)};
 // pick at A, carry to B, release, return: x, y in metres, gripper closed
 const P=[[.25,.2,0],[.25,.2,1],[.1,.38,1],[-.25,.25,1],[-.25,.25,0],[0,.4,0],[.25,.2,0]];
 setInterval(()=>{if(!t0)return;const s=(performance.now()-t0)/1400%(P.length-1),i=Math.floor(s),f=Math.min(1,(s-i)*1.4),k=f*f*(3-2*f),a=P[i],b=P[i+1];send(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,!!(f<1?a[2]:b[2]))},40);

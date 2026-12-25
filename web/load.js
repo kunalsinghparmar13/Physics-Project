@@ -81,7 +81,12 @@ export function loadMenu({box,arm,gl,spots,actions}){
  S.put=(x,y,z=0,yaw=0)=>{S.m=upright(x,y,z,yaw);S.held=false;S.v=0};
  // height the load rests at: on its stand at a ring, otherwise the floor
  S.ground=()=>S.load?.stand&&pts().some(p=>Math.hypot(S.m[12]-p[0],S.m[13]-p[1])<.015)?S.load.stand:0;
- S.choose=i=>{actions.clear();S.aim=null;S.msg='';S.lost=null;S.slipping=false;S.load=i===''?null:LOADS[arm][i];sel.value=i;S.held=false;S.from=null;S.lay=0;if(S.load)S.put(pts()[0][0],pts()[0][1],S.load.stand||0,pts()[0][2]||0);S.show(false)};
+ S.index=()=>LOADS[arm].indexOf(S.load);
+ // sorting job: items = [load number, x, y, turn], slots = [x, y, colour]. One item at a time is S.load; the others wait in S.items
+ S.items=null;S.slots=[];S.sorting=false;S.layout=(items,slots)=>{S.choose('');S.items=items.map(([i,x,y,t])=>({l:LOADS[arm][i],m:upright(x,y,0,t),i}));S.slots=slots;S.sorting=true};
+ S.take=n=>{const o=S.items[n];S.load=o.l;S.m=o.m;S.held=false;S.v=0;S.lost=null;S.slipping=false;S.from=null;o.out=true};
+ S.park=n=>{S.items[n].m=S.m;S.items[n].out=false;S.load=null};
+ S.choose=i=>{actions.clear();S.items=null;S.slots=[];S.sorting=false;S.aim=null;S.msg='';S.lost=null;S.slipping=false;S.load=i===''?null:LOADS[arm][i];sel.value=i;S.held=false;S.from=null;S.lay=0;if(S.load)S.put(pts()[0][0],pts()[0][1],S.load.stand||0,pts()[0][2]||0);S.show(false)};
  S.hold=hand=>{S.time=0;S.slipping=S.landed=false;S.rel=mul(inv(hand),S.m);S.held=true;S.v=0;S.msg=''};
  // power = {use, peak}: grip force the motor keeps up / gives for a moment, divided by the force this load needs.
  // Below 1 the load slides down through the grip, held back only by what friction is left. Returns true while it slides.
@@ -101,11 +106,13 @@ export function loadMenu({box,arm,gl,spots,actions}){
  S.other=()=>{const d=p=>Math.hypot(S.m[12]-p[0],S.m[13]-p[1]);return S.from&&S.held?(S.from==pts()[0]?pts()[1]:pts()[0]):d(pts()[0])<d(pts()[1])?pts()[1]:pts()[0]};
  S.rings=()=>pts();
  S.near=()=>{const d=p=>Math.hypot(S.m[12]-p[0],S.m[13]-p[1]);return d(pts()[0])<d(pts()[1])?pts()[0]:pts()[1]};
- S.draw=(set)=>{if(!S.load)return;if(S.aim){const m=upright(S.aim[0],S.aim[1],.0006);for(let i=0;i<8;i++)m[i]*=.5;set(m,C.orange,0);gl.bindVertexArray(ring.v);gl.drawArrays(gl.TRIANGLES,0,ring.n)}for(const[p,c]of[[pts()[0],C.blue],[pts()[1],C.green]]){set(upright(p[0],p[1],0),c,0);gl.bindVertexArray(ring.v);gl.drawArrays(gl.TRIANGLES,0,ring.n)}if(S.load.base)for(const p of pts()){set(upright(p[0],p[1],0,p[2]||0),C.black,0);gl.bindVertexArray(S.load.base.v);gl.drawArrays(gl.TRIANGLES,0,S.load.base.n)}for(const d of S.load.draw){set(S.m,d.c,d.metal);gl.bindVertexArray(d.v);gl.drawArrays(gl.TRIANGLES,0,d.n)}};
- let shown='';S.show=busy=>{const l=S.load;B[0].disabled=!l||busy||S.held;B[1].disabled=!l||busy||S.held;
+ S.draw=(set)=>{const part=(l,m)=>{for(const d of l.draw){set(m,d.c,d.metal);gl.bindVertexArray(d.v);gl.drawArrays(gl.TRIANGLES,0,d.n)}};
+  if(S.items){for(const[x,y,c]of S.slots){set(upright(x,y,0),C[c],0);gl.bindVertexArray(ring.v);gl.drawArrays(gl.TRIANGLES,0,ring.n)}for(const o of S.items)if(!o.out)part(o.l,o.m);if(S.load)part(S.load,S.m);return}
+  if(!S.load)return;if(S.aim){const m=upright(S.aim[0],S.aim[1],.0006);for(let i=0;i<8;i++)m[i]*=.5;set(m,C.orange,0);gl.bindVertexArray(ring.v);gl.drawArrays(gl.TRIANGLES,0,ring.n)}for(const[p,c]of[[pts()[0],C.blue],[pts()[1],C.green]]){set(upright(p[0],p[1],0),c,0);gl.bindVertexArray(ring.v);gl.drawArrays(gl.TRIANGLES,0,ring.n)}if(S.load.base)for(const p of pts()){set(upright(p[0],p[1],0,p[2]||0),C.black,0);gl.bindVertexArray(S.load.base.v);gl.drawArrays(gl.TRIANGLES,0,S.load.base.n)}part(S.load,S.m)};
+ let shown='';S.show=busy=>{const l=S.load;busy||=S.sorting;B[0].disabled=!l||busy||S.held;B[1].disabled=!l||busy||S.held;
   // the drop choices appear only once the load is held and the grip is strong enough to keep it
   const ready=!!l&&S.held&&!busy&&!S.slipping&&(window.T?.power(l)?.use??1)>=1;if(drop.hidden==ready){drop.hidden=!ready;if(ready){drop.firstChild.textContent=`Gripped: ${l.name.split(',')[0]}. Where should it go?`;B[3].hidden=!!l.stand;B[2].textContent=`Drop at the ${S.other()==pts()[0]?'blue':'green'} ring`}}
-  const n=l&&l.kg*9.81,t=l?`${S.slipping&&S.held?'Slipping':S.held?'Holding':S.ground()?'On its stand':'On the floor'}: ${l.name}, ${l.size}. Weight ${n.toFixed(n<.1?3:2)} N.${S.msg||l.note?' '+(S.msg||l.note):''}`:'Choose a load. It appears on the blue ring.';if(t!=shown)info.textContent=shown=t};
+  const n=l&&l.kg*9.81,t=l?`${S.slipping&&S.held?'Slipping':S.held?'Holding':S.ground()?'On its stand':'On the floor'}: ${l.name}, ${l.size}. Weight ${n.toFixed(n<.1?3:2)} N.${S.msg||l.note?' '+(S.msg||l.note):''}`:S.sorting?S.msg:'Choose a load. It appears on the blue ring.';if(t!=shown)info.textContent=shown=t};
  sel.onchange=()=>S.choose(sel.value);for(const b of B)b.onclick=()=>{S.msg='';actions[b.dataset.a]()};return S}
 export const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o};
 // Camera control while a load is chosen, the same for both arms and both modes. The user's hand does every step: go over the load,
