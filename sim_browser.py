@@ -6,6 +6,7 @@ This runs the project's own main.py, kinematics and sim.py unchanged. Only the w
 replaced: each drawn frame goes to the page, and the page's mouse comes back as the mouse.
 The first tab shows the arm as a 3D model (web/scara_robot.html) that follows the angles from sim.py.
 It listens on this computer only. The second tab, /arm, shows the new robot arm in 3D (web/robot_arm.html).
+"See parts" on either tab opens /parts (web/parts.html), which pulls the arm apart and names its main parts.
 
 "Use my camera" on either tab controls the arm: mode 1 with the palm and five fingers, mode 2 with the whole arm.
 The page opens the camera and gestures.py reads the pictures. It needs two more packages:
@@ -32,7 +33,8 @@ mouse = {"pos": (400, 350), "down": False}
 state = {"png": b"", "info": {}}
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 eyes = {"tracker": None, "lock": threading.Lock()}
-FILES = {"/web/replay.js": ("replay.js", "text/javascript; charset=utf-8"),
+FILES = {"/parts": ("parts.html", "text/html; charset=utf-8"), "/web/parts.js": ("parts.js", "text/javascript; charset=utf-8"),
+         "/web/replay.js": ("replay.js", "text/javascript; charset=utf-8"),
          "/web/view.js": ("view.js", "text/javascript; charset=utf-8"), "/web/camera.js": ("camera.js", "text/javascript; charset=utf-8"),
          "/web/load.js": ("load.js", "text/javascript; charset=utf-8"), "/web/torque.js": ("torque.js", "text/javascript; charset=utf-8"),
          "/web/scara_mass.json": ("scara_mass.json", "application/json"), "/web/arm_mass.json": ("arm_mass.json", "application/json"), "/web/scara_robot.json": ("scara_robot.json", "application/json"), "/web/scara_robot.bin": ("scara_robot.bin", "application/octet-stream"), "/arm": ("robot_arm.html", "text/html; charset=utf-8"), "/web/robot_arm.json": ("robot_arm.json", "application/json"), "/web/robot_arm.bin": ("robot_arm.bin", "application/octet-stream")}

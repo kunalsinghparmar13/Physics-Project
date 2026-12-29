@@ -23,6 +23,8 @@ label{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:cente
 <p>Drag to look around, scroll to zoom. With Moving view on, the picture also turns and moves closer by itself to follow the arm. The x, y and z sliders move the wrist to a point and keep the hand hanging down. The arm stops by itself before it touches the floor or its own base.</p>
 <script type=module>
 import{cameraControl}from'/web/camera.js';
+import{partsButton}from'/web/parts.js';
+partsButton(document.getElementById('stage'),'robot');
 import{LOADS,handLoad,clinging,ease,loadMenu,dist,inv,upright}from'/web/load.js';
 import{torquePanel}from'/web/torque.js';
 import{movingView}from'/web/view.js';

@@ -21,6 +21,8 @@ canvas{display:block;width:100%;height:min(62vh,640px);border:1px solid #cbd5e1;
 Link 1 is 300 mm, link 2 (under the white hood) is 200 mm. The red ring is the target. Covers off shows the motors and bearings.</p>
 <script type=module>
 import{cameraControl}from'/web/camera.js';
+import{partsButton}from'/web/parts.js';
+partsButton(document.getElementById('stage'),'scara');
 import{LOADS,handLoad,clinging,ease,loadMenu,dist,inv,upright}from'/web/load.js';
 import{torquePanel}from'/web/torque.js';
 import{movingView}from'/web/view.js';

@@ -31,6 +31,7 @@ What you can do on both tabs:
 * **See the torque** each motor needs and can give.
 * **Record and replay.** Press *Record*, move the arm in any way, press *Stop recording*, then *Replay*. The arm repeats the job.
 * **Sorting job.** The arm sorts several objects by itself: round ones to the blue rings, square ones to the green rings. It is given the list; it does not see them.
+* **See parts**, the small button in the corner of the picture, opens the arm on its own. *Separate all parts* pulls every part out and names the important ones.
 * Take the **covers** off to see the motors, run the **demo**, or let the **view** follow the arm.
 
 ### Camera control
@@ -101,7 +102,7 @@ model instead of the 2D window. In the browser, `gestures.py` reads the camera i
 | `kinematics/kinematics.py` | Member 2 | `fk(t1, t2)` and `ik(x, y)` for the planar two-link arm. See [its README](kinematics/README.md). |
 | `sim.py` | Member 3 | pygame drawing, speed-limited motion, workspace circles, gripper cue. |
 | `main.py`, `calibrate.py` | Member 4 | Main loop (mouse / camera mode) and camera calibration. |
-| `sim_browser.py`, `web/` | Member 4 | The 3D simulation: both arms, loads, torque, sorting, record and replay, and the moving view. |
+| `sim_browser.py`, `web/` | Member 4 | The 3D simulation: both arms, loads, torque, sorting, record and replay, the moving view, and the parts view (`web/parts.html`, see [its README](web/parts/README.md)). |
 | `gestures.py` | Members 1 and 4 | Palm and full-arm camera modes for the browser. |
 | `cad/` | Member 4 | Blender models, STEP file, renders, drawings, parts lists. |
 | `docs/` | all | Report sections. Start at [docs/report.md](docs/report.md). |
