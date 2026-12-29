@@ -8,7 +8,7 @@ The first tab shows the arm as a 3D model (web/scara_robot.html) that follows th
 It listens on this computer only. The second tab, /arm, shows the new robot arm in 3D (web/robot_arm.html).
 "See parts" on either tab opens /parts (web/parts.html), which pulls the arm apart and names its main parts.
 
-"Use my camera" on either tab controls the arm: mode 1 with the palm and five fingers, mode 2 with the whole arm.
+"Use my camera" on either tab controls the arm with the palm and five fingers of one hand.
 The page opens the camera and gestures.py reads the pictures. It needs two more packages:
 
     uv run --no-project --python 3.12 --with pygame --with opencv-python --with "mediapipe<0.10.22" python sim_browser.py
@@ -54,7 +54,7 @@ p{max-width:800px;line-height:1.5}nav a{display:inline-block;padding:7px 12px;ma
 <div id=eye hidden></div>
 <img id=view alt="SCARA arm seen from above" draggable=false>
 <p>Move the mouse over the picture to move the arm. Hold the left button to close the gripper.<br>
-Palm mode: move your palm left or right, and forward or back, to move the arm the same way. Full-arm mode: the same with your whole arm. In both, pinch or make a fist to close the gripper.<br>
+Camera: move your palm left or right, and forward or back, to move the arm the same way. Pinch or make a fist to close the gripper.<br>
 Blue is link 1 (300 mm), orange is link 2 (200 mm), the red ring is the target.</p>
 <script>
 const v=document.getElementById('view'),b=document.getElementById('auto');let t0=0,down=false,busy=false,next=null;
@@ -75,7 +75,7 @@ setInterval(()=>{if(!t0)return;const s=(performance.now()-t0)/1400%(P.length-1),
 
 
 def start_tracker():
-    """Loads the hand and body models once; every start calibrates again."""
+    """Loads the hand model once; every start calibrates again."""
     import gestures
     with eyes["lock"]:
         if eyes["tracker"] is None:
@@ -83,7 +83,7 @@ def start_tracker():
         eyes["tracker"].reset()
 
 
-def see(jpg, arm, mode, load=""):
+def see(jpg, arm, load=""):
     """One mirrored camera picture -> what the page needs; on the SCARA tab it also moves the team's simulation.
     While a load is chosen (load=1) the page steers instead, because it lines the gripper up with the load."""
     import cv2
@@ -92,15 +92,14 @@ def see(jpg, arm, mode, load=""):
         raise RuntimeError("press Use my camera again")
     rgb = cv2.cvtColor(cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
     with eyes["lock"]:
-        d = eyes["tracker"].update(rgb, mode)
+        d = eyes["tracker"].update(rgb)
     hand = d["hand"]
     if arm == "scara" and not load:
         if hand:
             mouse["down"] = bool(hand["pinch"] or sum(hand["bends"][1:]) / 4 > 0.6)
-        move = (hand and hand["move"]) if mode == "palm" else (d["arm"] and d["arm"]["move"])
-        if move:                                             # right -> x, forward -> y; the whole arm moves further than the palm
-            k = 0.02 if mode == "palm" else 0.012
-            put_target(min(max(k * move[0], config.X_MIN), config.X_MAX), min(max(0.28 + k * move[2], config.Y_MIN), config.Y_MAX))
+        if hand and hand["move"]:                            # right -> x, forward -> y: 1 cm of palm is 20 mm
+            right, _, forward = hand["move"]
+            put_target(min(max(0.02 * right, config.X_MIN), config.X_MAX), min(max(0.28 + 0.02 * forward, config.Y_MIN), config.Y_MAX))
     return d
 
 

@@ -1,4 +1,4 @@
-"""Finger, palm and arm maths on made-up points. No camera and no mediapipe needed."""
+"""Finger and palm maths on made-up points. No camera and no mediapipe needed."""
 import math
 import os
 import random
@@ -84,14 +84,6 @@ def test_a_finger_that_looks_shorter_is_bent():
     assert b[2] > .35 and max(b[1], b[3], b[4]) < .05
 
 
-def test_only_an_upright_person_counts_as_a_body():
-    p = [(0, 0)] * 33
-    p[0], p[11], p[12] = (.5, .3), (.7, .5), (.3, .52)
-    assert G.upright(p)
-    p[11] = (.4, .9)
-    assert not G.upright(p)
-
-
 def test_pinch_with_hysteresis():
     p = hand((30, 0, 0, 0))
     w = G.norm(G.sub(p[5], p[17]))
@@ -138,30 +130,6 @@ def test_palm_directions_do_not_mix():
     assert G.palm_move(.5, .3, 1, 4 / 3)[1] > 0 and G.palm_move(.5, .5, .8, 4 / 3)[2] < 0
 
 
-def reach_test(moves, face=1.0):
-    """Moves in cm (right, up, forward) from a start 80 cm from the camera, shoulders 110 cm away -> what ArmReach says."""
-    f, a, out = G.START_CM / G.VIEW_CM, G.ArmReach(), None
-    for m, n in [((0, 0, 0), 20)] + [(m, 40) for m in moves]:
-        d = 80 - m[2]
-        for _ in range(n):
-            out = a.update((m[0] * f / d, (15 - m[1]) * f / d), 80 / d, face if any(m) else 1.0, ((0.0, 0.0), 110.0, 30.0 + (m[2] if face < .5 else 0)))
-    return out
-
-
-def test_whole_arm_directions_do_not_mix():
-    for m in ((20, 0, 0), (0, 20, 0), (0, 0, 25), (-15, -10, -20)):
-        assert max(abs(a - b) for a, b in zip(reach_test([m]), m)) < .1, m
-        assert max(abs(a - b) for a, b in zip(reach_test([m], face=0.0), m)) < .1, m     # palm turned away: body points
-
-
-def test_leaning_sideways_is_not_an_arm_movement():
-    f, a = G.START_CM / G.VIEW_CM, G.ArmReach()
-    for _ in range(20):
-        a.update((0, 0), 1.0, 1.0, ((0.0, -.1), 80.0, 0.0))
-    x = a.update((10 * f / a.start["d"], 0), 1.0, 1.0, ((10 * f / 80, -.1), 80.0, 0.0))
-    assert max(abs(v) for v in x) < 1e-6
-
-
 def test_a_far_hand_does_not_spoil_the_calibration():
     c = G.Calibration()
     for _ in range(15):
@@ -171,88 +139,29 @@ def test_a_far_hand_does_not_spoil_the_calibration():
     assert all(abs(a / b - 1.05) < 1e-3 for a, b in zip(c.reach, [.9, 1, .9, .7]))
 
 
-def test_start_pose_waits_for_an_open_palm():
-    a = G.ArmReach()
-    for near, face in ((None, 0.0), (1.0, 0.2)):
-        for _ in range(100):
-            assert a.update((0, 0), near, face, ((0.0, -.1), 110.0, 30.0)) is None
-    for _ in range(G.START_FRAMES):
-        out = a.update((0, 0), 1.0, 0.9, ((0.0, -.1), 110.0, 30.0))
-    assert out == (0, 0, 0)
+class FakeHands:
+    """Stands in for mediapipe: returns the hand it was given."""
+    seen = None
 
-
-def test_arm_fit_finds_the_bones():
-    f, ds, sh = G.START_CM / G.VIEW_CM, 75.0, (0.15, 0.2)
-    unit = lambda up, side: (math.cos(math.radians(up)) * math.sin(math.radians(side)), math.sin(math.radians(up)), math.cos(math.radians(up)) * math.cos(math.radians(side)))
-    for lift, up in ((80, 85), (80, 45), (90, 10), (40, 45), (20, 0)):
-        a, b = unit(lift - 90, 25), unit(up, -10)
-        see = lambda p: ((sh[0] * ds / f + p[0]) * f / (ds - p[2]), -(-sh[1] * ds / f + p[1]) * f / (ds - p[2]))
-        e = [G.UPPER * v for v in a]
-        w = [p + G.FORE * v for p, v in zip(e, b)]
-        rough = (unit(lift - 100, 10), unit(up - 15, 0))                    # the body tracker is only roughly right
-        for hand in ((ds - w[2], 1.0), None):
-            q, r = G.fit_arm(sh, ds, (*see(e), 1.0), (*see(w), 1.0), hand, rough)
-            assert abs(90 + G.slope(q) - lift) < 6 and abs(G.slope(r) - up) < (4 if hand else 13), (lift, up, hand, 90 + G.slope(q), G.slope(r))
-
-
-def test_swing_is_read_as_the_direction_from_the_shoulder():
-    for deg in (-40, -15, 0, 25, 45):
-        x, z = 45 * math.sin(math.radians(deg)), 45 * math.cos(math.radians(deg))
-        assert abs(G.swing_angle(x, z) - deg) < 5
-    assert abs(G.swing_angle(2, 0)) < 25            # hand at the shoulder: a small shake is not a big swing
-
-
-class NoCamera:
     def reset(self):
         pass
 
+    def process(self, rgb):
+        P = lambda c: type("P", (), dict(zip("xyz", c)))
+        L = lambda pts: [type("L", (), {"landmark": [P(p) for p in pts]})]
+        img = self.seen and [((.5 + x * 1.8 * .75), .6 + y * 1.8) for x, y, _ in self.seen]
+        return type("R", (), {"multi_hand_landmarks": img and L(img), "multi_hand_world_landmarks": img and L(self.seen)})
 
-def arm_tracker():
+
+def test_tracker_learns_the_start_and_then_follows_the_palm():
     t = G.GestureTracker.__new__(G.GestureTracker)
-    t.hands = t.body = NoCamera()
+    t.hands, rgb = FakeHands(), type("Picture", (), {"shape": (480, 640, 3)})
     t.reset()
-    return t
-
-
-def seen_arm(up, fore, ds=85.0):
-    """What the camera sees of an arm: shoulder, elbow and wrist in picture heights, and the hand's distance."""
-    f, at = G.START_CM / G.VIEW_CM, (0.0, 8.0)
-    see = lambda p: ((at[0] + p[0]) * f / (ds - p[2]), -(at[1] + p[1]) * f / (ds - p[2]))
-    e = [G.UPPER * x for x in up]
-    w = [a + G.FORE * x for a, x in zip(e, fore)]
-    return see((0, 0, 0)), see(e), see(w), ds - w[2]
-
-
-def run_arm(t, up, fore, start, n, hand=True, wrist=None):
-    """Feeds n pictures; the hand is a flat palm that leans exactly as much as the forearm (a straight wrist)."""
-    joint, elbow, w, d = seen_arm(up, fore)
-    c, s = fore[1], fore[2]
-    world = [(x, -y * c, -y * s) for x, y in [(0, 0)] + [(0, 0)] * 4 + [(-.03, .09)] * 4 + [(0, .09)] * 4 + [(.02, .085)] * 4 + [(.035, .08)] * 4]
-    k = G.START_CM / G.VIEW_CM * 100 / d
-    img = [((w[0] + p[0] * k) + .5, w[1] + p[1] * k + .5) for p in world]
-    for i in range(n):
-        out = t._parts((joint, (*elbow, .8), (*(wrist or w), .6), (up, fore)), w, (0, img, world) if hand else None, ((0, 0), 85.0, 0), 1.0, start + i / 15)
-    return out
-
-
-UP, LEVEL = (0.0, -.87, .5), (0.0, .34, .94)
-
-
-def test_raising_the_forearm_does_not_bend_the_wrist():
-    t = arm_tracker()
-    a = run_arm(t, UP, (0.0, .64, .77), 0, 30)
-    b = run_arm(t, UP, (0.0, .94, .34), 2, 30)
-    assert b["slope"] - a["slope"] > 15 and abs(b["lean"] - a["lean"]) < 12
-
-
-def test_arm_stays_up_when_the_hand_leaves_the_top_of_the_picture():
-    t = arm_tracker()
-    up = run_arm(t, (0.0, -.3, .95), (0.0, .94, .34), 0, 30)
-    t.far = (*t.far[:2], True)                              # the fingers were cut off by the edge
-    lost = run_arm(t, (0.0, -.3, .95), (0.0, .94, .34), 2, 15, hand=False)
-    assert abs(lost["slope"] - up["slope"]) < 12
-
-
-def test_small_sideways_move_is_a_small_turn():
-    assert abs(G.swing_angle(-9, 7) - G.swing_angle(4, 13)) < 35
-    assert abs(G.swing_angle(25, 45) - 29) < 3              # an outstretched arm still turns fully
+    assert not t.update(rgb, 0)["ok"]                             # no hand yet
+    t.hands.seen = hand()
+    out = [t.update(rgb, i / 30)["hand"]["move"] for i in range(1, 41)]
+    assert out[0] is None and max(abs(v) for v in out[-1][2:]) < .01
+    t.hands.seen = [(x + .05, y, z) for x, y, z in hand()]        # 5 cm to the right
+    for i in range(41, 100):
+        now = t.update(rgb, i / 30)["hand"]["move"]
+    assert now[0] - out[-1][0] > 2 and abs(now[2]) < .5

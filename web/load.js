@@ -115,7 +115,7 @@ export function loadMenu({box,arm,gl,spots,actions}){
   const n=l&&l.kg*9.81,t=l?`${S.slipping&&S.held?'Slipping':S.held?'Holding':S.ground()?'On its stand':'On the floor'}: ${l.name}, ${l.size}. Weight ${n.toFixed(n<.1?3:2)} N.${S.msg||l.note?' '+(S.msg||l.note):''}`:S.sorting?S.msg:'Choose a load. It appears on the blue ring.';if(t!=shown)info.textContent=shown=t};
  sel.onchange=()=>S.choose(sel.value);for(const b of B)b.onclick=()=>{S.msg='';actions[b.dataset.a]()};return S}
 export const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o};
-// Camera control while a load is chosen, the same for both arms and both modes. The user's hand does every step: go over the load,
+// Camera control while a load is chosen, the same for both arms. The user's hand does every step: go over the load,
 // go down, close, lift, carry, open. Nothing moves by itself; the arm only eases sideways onto the load or a ring when it is close.
 // follow(reading, shut, now) moves the arm and returns {c: how well it is over the load or ring, s: how far it is lowered (0 to 1), p: point
 // over the floor, to: [right, forward] still to go in metres, ring}; busy() while a button does the work.
@@ -126,7 +126,7 @@ export function clinging(step,centre,edge){let least=9,free=false;return(gap,on,
  if(free&&(gap<centre||gap>edge)){free=false;least=9}
  if(!on||shut)least=9;else if(!free){least=Math.min(least,gap);if(gap>least+step)free=true}
  return free&&!shut}}
-export function handLoad({L,follow,busy,lower}){
+export function handLoad({L,follow,busy}){
  let load=null,closed=false,armed=false,had=false,t0=0;
  const steer=(d,now=performance.now())=>{
   if(L.load!==load){load=L.load;closed=armed=had=false;t0=0}
@@ -136,10 +136,10 @@ export function handLoad({L,follow,busy,lower}){
   if(!closed)armed=true;else if(had&&!L.held)armed=false; // after a slip the hand must open first
   had=L.held;if(busy()){L.aim=null;return'The arm is moving. Keep your hand in the picture.'}
   const r=follow(d,closed&&armed,now);if(!r)return'';L.aim=r.p;const slipped=/^It (slipped|fell)/.test(L.msg)?L.msg+' ':'';
-  if(L.held)return`Holding the ${name}. `+(r.s<.9?'Move it where you want, then '+lower(d.mode)+' to put it down.':r.ring?`It is on the ${r.ring} ring. Open your hand to let go.`:'Open your hand to let go here.');
+  if(L.held)return`Holding the ${name}. `+(r.s<.9?'Move it where you want, then lower your palm to put it down.':r.ring?`It is on the ${r.ring} ring. Open your hand to let go.`:'Open your hand to let go here.');
   if(r.far)return slipped+'The load is out of reach. Choose it again in the Load menu to put it back.';
   if(closed&&!armed)return slipped+'Open your hand first.';
   if(r.c<.98){const w=[],[x,y]=r.to;if(Math.abs(x)>.03)w.push(x>0?'right':'left');if(Math.abs(y)>.03)w.push(y>0?'forward':'back');return slipped+`Move your hand ${w.join(' and ')||'a little closer'} to reach the ${name}.`}
-  if(closed)return slipped+(r.s<.9?`Over the ${name}. Keep your hand closed and ${lower(d.mode)} to grip it.`:`Closing on the ${name}.`);
-  return slipped+`Over the ${name}. `+(r.s<.9?(t=>t[0].toUpperCase()+t.slice(1))(lower(d.mode))+' to reach it.':close+' to grip it.')};
+  if(closed)return slipped+(r.s<.9?`Over the ${name}. Keep your hand closed and lower your palm to grip it.`:`Closing on the ${name}.`);
+  return slipped+`Over the ${name}. `+(r.s<.9?'Lower your palm to reach it.':close+' to grip it.')};
  steer.reset=()=>{load=null};return steer}

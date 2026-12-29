@@ -17,7 +17,7 @@ label{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:cente
 <div id=loads></div><div id=jobs><button id=sort>Sorting job</button></div><button id=demo>Start demo</button><button id=home>Home</button><button id=cov>Covers off</button><button id=mv>Moving view: on</button><button id=cam aria-pressed=false>Use my camera</button><span id=modes></span>
 <div id=s></div>
 <div id=torque></div>
-<p><b>Camera:</b> choose a mode, press Use my camera and hold the start position for a second. With a load chosen, the text under the camera picture says what to do next. <b>Set start position</b> learns it again at any time.</p>
+<p><b>Camera:</b> press Use my camera and hold your open palm still for a second. Your palm moves the hand, your fingers move its fingers. With a load chosen, the text under the camera picture says what to do next. <b>Set start position</b> learns it again at any time.</p>
 <p><b>Load:</b> choose one, then press Pick and drop. Or press Pick up: once the hand holds it, the drop buttons appear. You can move the arm with the sliders before you drop it. With the camera on, close your hand over the load to pick it up and open it to put it down.</p>
 <p><b>Record and replay:</b> press Record, move the arm in any way, press Stop recording, then Replay. The load goes back to where it was and the arm repeats what you did. <b>Sorting job:</b> the arm puts round objects on the blue rings and square ones on the green rings. It is given the list of objects; it does not see them. <b>Weak motors:</b> lower Motor torque and the joints slow down; far too little and the arm sinks.</p>
 <p>Drag to look around, scroll to zoom. With Moving view on, the picture also turns and moves closer by itself to follow the arm. The x, y and z sliders move the wrist to a point and keep the hand hanging down. The arm stops by itself before it touches the floor or its own base.</p>
@@ -70,9 +70,9 @@ async function load(){const[a,b]=await Promise.all([fetch('/web/robot_arm.json')
  const poses=[];for(let a=-45;a<=80;a+=12.5)for(let b=-60;b<=45;b+=15)for(const c of[0,30,60,90,110])for(const d of[0,90])poses.push({...HOME,j1:0,j2:a,j3:b,j4:d,j5:c});
  torquePanel({box:$('torque'),arm:'arm',nodes:M.nodes,pose,home:{...HOME,...all(.5)},poses,hang:poses.filter(p=>p.j4==0&&p.j5==0&&p.j2+p.j3>=0&&p.j2+p.j3<=110).map(p=>({...p,j5:p.j2+p.j3})),hook:[.037,0,.02],hookForce:F=>F*.031/.0053*.0064/.7,tip:tipAt,gripForce:byForce,ways:()=>L.rings().flatMap(p=>[over(p,high()),over(p,low())]).filter(Boolean).flatMap(q=>[q,{...q,j2:Math.min(q.j2,0),j3:-10}]).map(q=>({...HOME,...q})),file:'/web/arm_mass.json'}).then(t=>window.T=t).catch(e=>$('torque').textContent='Could not load the part weights: '+e.message);
  requestAnimationFrame(frame)}
-let cam={az:-54,el:15,d:1.75,up:0};const MV=window.MV=movingView(document.getElementById('mv'));
+let cam={az:-54,el:15,d:1.75};const MV=window.MV=movingView(document.getElementById('mv'));
 function view(){const c=$('c'),r=c.getBoundingClientRect(),p=Math.min(devicePixelRatio,2);const w=Math.round(r.width*p),h=Math.round(r.height*p);if(c.width!=w||c.height!=h){c.width=w;c.height=h}
- const q=MV.of(cam,[.14,0,.33+cam.up]),a=q.az*D,e=q.el*D,t=q.t,z=[Math.cos(e)*Math.cos(a),Math.cos(e)*Math.sin(a),Math.sin(e)],E=t.map((v,i)=>v+z[i]*q.d),x=[-Math.sin(a),Math.cos(a),0],y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]],dt=(u)=>-(u[0]*E[0]+u[1]*E[1]+u[2]*E[2]);
+ const q=MV.of(cam,[.14,0,.33]),a=q.az*D,e=q.el*D,t=q.t,z=[Math.cos(e)*Math.cos(a),Math.cos(e)*Math.sin(a),Math.sin(e)],E=t.map((v,i)=>v+z[i]*q.d),x=[-Math.sin(a),Math.cos(a),0],y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]],dt=(u)=>-(u[0]*E[0]+u[1]*E[1]+u[2]*E[2]);
  const V=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,dt(x),dt(y),dt(z),1]),f=Math.max(2.9,2.9*h/w*1.1),n=.05,F=12;
  return[mul(new Float32Array([f*h/w,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0]),V),E,w,h]}
 // Fixed parts, sizes in metres from the model: floor, foot with bolt heads, drum, then the stand and its motor, which turn with the base.
@@ -150,29 +150,27 @@ const L=loadMenu({box:$('loads'),arm:'arm',gl,spots:[ring(-25),ring(35)],actions
 const R=recorder({bar:$('jobs'),key:'arm-recording',L,sample:()=>[...KEYS.map(k=>cur[k]),L.held?1:0],blocked:()=>L.held?'Put the load down first.':L.sorting?'Choose a load, or No load, first.':'',play:r=>{if(job)return null;quiet();L.choose(r.load);if(r.m)L.m=new Float32Array(r.m);return job=replay(r)}});window.R=R;
 // how far out the load can stand
 let span=null;const spanOf=()=>{if(span?.l!==L.load){let lo=9e9,hi=0;for(let r=260;r<=600;r+=2)if(overAt([r/1000,0],low())&&overAt([r/1000,0],Math.min(high(),low()+60))){lo=Math.min(lo,r);hi=r}span={l:L.load,lo:lo+2,hi:hi-2}}return span};
-// Camera with a load. Away from the load the arm moves exactly as it does without one. Over the load, or while holding it, lowering the palm
-// (or pointing the forearm down) tilts the hand forward and takes it down to the floor; raising it goes back the same way.
+// Camera with a load. Away from the load the arm moves exactly as it does without one. Over the load, or while holding it, lowering
+// the palm tilts the hand forward and takes it down to the floor; raising it goes back the same way.
 let sink=0,sinkT=0,off=[0,0],back=0;const loose=clinging(.035,.03,.125),leave=clinging(.035,.03,.1);
-const steer=handLoad({L,busy:()=>!!job,lower:mode=>mode=='palm'?'lower your palm':'point your forearm down',follow:(d,shut,now)=>{
- const palm=d.mode=='palm',m=palm?d.hand?.move:d.arm?.parts;if(!m)return null;const g0=fromCamera(d,goal);if(!g0)return null;
+const steer=handLoad({L,busy:()=>!!job,follow:(d,shut,now)=>{
+ const m=d.hand?.move;if(!m)return null;const g0=fromCamera(d,goal);if(!g0)return null;
  const s=spanOf(),size=q=>Math.hypot(q[0],q[1]),dir=q=>Math.atan2(q[1],q[0]),w=pose(g0),a=w[idx('Index_1')],b=w[idx('Little_1')];let p=[(a[12]+b[12])/2,(a[13]+b[13])/2];
- // the whole arm chooses the direction only; how far out is always where the rings are
- if(!palm){const t=g0.j1*D;p=[.466*Math.cos(t),.466*Math.sin(t)]}
- const here=[L.m[12],L.m[13]],gap=(q,o=[0,0])=>palm?Math.hypot(p[0]+o[0]-q[0],p[1]+o[1]-q[1]):Math.abs(dir([p[0]+o[0],p[1]+o[1]])-dir(q))*.466,rim=HOOK()?.075:.055;
+ const here=[L.m[12],L.m[13]],gap=(q,o=[0,0])=>Math.hypot(p[0]+o[0]-q[0],p[1]+o[1]-q[1]),rim=HOOK()?.075:.055;
  let c,q,ring='';
  if(L.held){p=[p[0]+off[0],p[1]+off[1]];const k=lim(size(p),s.lo/1000,s.hi/1000)/(size(p)||1);p=[p[0]*k,p[1]*k];const R=L.rings(),i=gap(R[0])<gap(R[1])?0:1,e=leave(gap(R[i]),sink>.5,!shut)?0:1-ease(gap(R[i]),.05,.1);q=[p[0]+(R[i][0]-p[0])*e,p[1]+(R[i][1]-p[1])*e];if(e>.9)ring=i?'green':'blue';c=1}
  else{c=1-ease(gap(here),rim,rim+.05);q=here;off=[here[0]-p[0],here[1]-p[1]]}
  // how far the user has gone down, 0 to 1; slow enough for every joint to keep up, and back up a little after touching the load
  const free=!L.held&&loose(gap(here),sink>0&&c>0,shut);
- const y=palm?485+15*m[1]:0,want=!free&&shut!=L.held&&c>.9&&sink>=.9?1:(free?0:c)*(palm?1-ease(y,385,430):1-ease(m.slope,-12,18)),dt=Math.min(.1,Math.max(0,(now-sinkT)/1000));sinkT=now;if(held=='load')back=.25;back=Math.max(0,back-dt);sink+=lim((back?0:want)-sink,(free?-2:-1.1)*dt,1.1*dt);
+ const y=485+15*m[1],want=!free&&shut!=L.held&&c>.9&&sink>=.9?1:(free?0:c)*(1-ease(y,385,430)),dt=Math.min(.1,Math.max(0,(now-sinkT)/1000));sinkT=now;if(held=='load')back=.25;back=Math.max(0,back-dt);sink+=lim((back?0:want)-sink,(free?-2:-1.1)*dt,1.1*dt);
  // while it goes down the free pose waits above the load
- const top=palm?Math.max(y,430,L.held&&HOOK()?480:400+L.load.h*1000):Math.max(m.slope,18),e=palm?{...d,hand:{...d.hand,move:[m[0],m[1]+((top-485)/15-m[1])*c,m[2]]}}:{...d,arm:{...d.arm,parts:{...m,slope:m.slope+(top-m.slope)*c}}};
- let g=fromCamera(e,goal)||g0;const u=Math.min(1,sink*2),v=Math.max(0,sink*2-1),z0=palm&&L.held?Math.min(high(),top):high(),z=z0+(low()+(L.held?.4:0)-z0)*v,o=u>0&&over(q,z);
+ const top=Math.max(y,430,L.held&&HOOK()?480:400+L.load.h*1000),e={...d,hand:{...d.hand,move:[m[0],m[1]+((top-485)/15-m[1])*c,m[2]]}};
+ let g=fromCamera(e,goal)||g0;const u=Math.min(1,sink*2),v=Math.max(0,sink*2-1),z0=L.held?Math.min(high(),top):high(),z=z0+(low()+(L.held?.4:0)-z0)*v,o=u>0&&over(q,z);
  if(o)for(const k of['j1','j2','j3','j4','j5'])g[k]+=(o[k]-g[k])*u;
  const f=L.held?shut||sink>=.9&&sink<.985?fingers(cur):open():shut&&sink>.97?{...open(),...shutFor()}:open(),f0=L.held?1:u;
  for(const k in f)g[k]+=(f[k]-g[k])*f0;
  held='';if(route.length&&(L.held||sink>0))route=[];goal=g;
- return{c:free?0:c,s:sink,far:!L.held&&!(over(here,high())&&over(here,low())),p:c>.6&&!free?q:p,ring,to:[(dir(here)-dir(p))*.45,palm?size(here)-size(p):0]}}});window.steer=steer;
+ return{c:free?0:c,s:sink,far:!L.held&&!(over(here,high())&&over(here,low())),p:c>.6&&!free?q:p,ring,to:[(dir(here)-dir(p))*.45,size(here)-size(p)]}}});window.steer=steer;
 // a job that waits for a motor that cannot do it ends after 3 seconds without movement
 function watch(dt){if(!job||!mark||KEYS.some(k=>Math.abs(cur[k]-mark[k])>(fing(k)?.02:.5))){mark={...cur};still=0}else if(weak&&(still+=dt)>3){job=null;route=[];still=0;L.msg='The arm stopped, because a motor is too weak.'}}
 const tick=dt=>{jdt=dt;clock+=dt;const dv=window.T?.drive(pose(cur),L.load,L.held);weak=!!dv&&dv.some(d=>d.f<1);watch(dt);if(job&&job.next().done)job=null;drv=weak?dv:null;const r=advance(cur,dt);drv=null;cur=r[0];R.step(dt);R.check(job);if(r[1]&&!job)held=r[1];loadStep(dt)};
@@ -213,7 +211,7 @@ for(const k in LIM){const[a,b,n]=LIM[k],l=document.createElement('label');l.inne
 window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointercancel',()=>drag=false);
 // what the camera sees (gestures.py) -> joint goals
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'new',load:()=>L.load,onStop:()=>{cam.up=0;L.aim=null},onStart:()=>{if(L.sorting)L.choose('');stop();job=null;cam.d=Math.max(cam.d,2.2);msg=held='';route=lift();if(L.held){const f=fingers(cur);route=route.map(q=>({...q,...f}))}steer.reset()},onTarget:d=>{cam.up+=((d.mode=='arm'?.18:0)-cam.up)*.15;if(d.mode=='arm'&&cam.up<.17)cam.d=Math.max(cam.d,2.7);if(L.load)return steer(d);const g=fromCamera(d,goal);if(g){held='';goal=g}}});
+const eye=cameraControl({button:$('cam'),modes:$('modes'),box:$('eye'),arm:'new',load:()=>L.load,onStop:()=>{L.aim=null},onStart:()=>{if(L.sorting)L.choose('');stop();job=null;cam.d=Math.max(cam.d,2.2);msg=held='';route=lift();if(L.held){const f=fingers(cur);route=route.map(q=>({...q,...f}))}steer.reset()},onTarget:d=>{if(L.load)return steer(d);const g=fromCamera(d,goal);if(g){held='';goal=g}}});
 // joints that put the wrist at radius r, direction s, height z. Far out the forearm points a little up; the wrist cannot bend back,
 // so there the hand tilts outward instead of hanging straight down
 function ikOut(r,s,z){const h=z-H,d=Math.hypot(r,h),c=(UP*UP+d*d-FO*FO)/(2*UP*d);if(d>UP+FO||Math.abs(c)>1)return null;const j2=Math.atan2(r,h)-Math.acos(c),b=Math.atan2(-(h-UP*Math.cos(j2)),r-UP*Math.sin(j2)),q={j1:s/D,j2:j2/D,j3:(b-j2)/D,j4:0,j5:Math.max(0,b/D)};
@@ -224,11 +222,8 @@ const FAR=Math.sqrt(UP*UP+FO*FO+2*UP*FO*Math.cos(31*D)),farAt=z=>Math.sqrt(FAR*F
 function reach(r,s,z){const q=ikOut(r,s,z);if(q)return q;let best=null,far=1e9;for(let h=385;h<=680;h+=5)for(let k=300;k<=630;k+=5){const e=Math.hypot(h-z,k-r);if(e>=far)continue;const q=ikOut(k,s,h);if(q){best=q;far=e}}return best}
 // the user's finger bends -> robot fingers; thumb 0 = folded over a fist
 const copy=b=>Object.fromEntries(b.map((v,i)=>['f'+i,lim(v,i?LIM['f'+i][0]:0,LIM['f'+i][1])]));
-function fromCamera(d,was){const h=d.hand,a=d.arm;let g={...was};if(h)g={...g,...copy(h.bends)};
- const dead=d.mode=='arm'?4:8,roll=h?Math.sign(h.tilt)*Math.max(0,Math.abs(h.tilt)-dead):0;
- // full arm: every part of the user's arm turns the same part of the robot; the forearm points where the user's forearm points
- if(d.mode=='arm'){const p=a&&a.parts;if(!p)return null;const hang=L.held&&L.load.kind=='bucket',up=lim(p.slope,-25,hang?0:78),top=Math.min(60,60-up),j2=-45+(top+45)*lim(p.lift/100,0,1.1),lean=Math.sign(p.lean)*1.6*Math.max(0,Math.abs(p.lean)-22);
-  const j3=lim(-up-j2,-60,45);return{...g,j1:lim(p.swing,-80,80),j2,j3,j4:hang?0:lim(roll,-80,80),j5:hang?Math.max(0,j2+j3):lim(90-lean,20,110)}}
+function fromCamera(d,was){const h=d.hand;let g={...was};if(h)g={...g,...copy(h.bends)};
+ const roll=h?Math.sign(h.tilt)*Math.max(0,Math.abs(h.tilt)-8):0;
  // palm: robot mm per cm of palm
  const m=h&&h.move;if(!m)return null;const[X,Y,Z]=m.map(v=>15*v),s=lim(Math.atan2(X,Math.max(380+Z,250)),-1.4,1.4),R=Math.max(300,Math.hypot(X,380+Z)),
   // up to 470 mm (past both rings) 1 cm of palm is 15 mm; further out it gets gradually less, so the arm keeps moving until it is stretched

@@ -38,10 +38,8 @@ What you can do on both tabs:
 
 Click *Use my camera*, allow it, and hold your open palm still for a second.
 
-| Mode | New robot arm | SCARA |
-|---|---|---|
-| 1. Palm mode | The hand follows your palm: left and right, forward and back, up and down | The gripper follows your palm the same way |
-| 2. Full-arm mode | Base, shoulder, elbow and wrist copy your arm | The gripper follows your whole arm |
+On the new robot arm, the hand follows your palm: left and right, forward and back, up and down.
+On the SCARA, the gripper follows your palm the same way.
 
 Your fingers move the robot's fingers, and a pinch or a fist closes the grip. To pick up a load,
 go over it, lower your hand, close it, and raise it again. Lower and open it to put the load down.
@@ -81,7 +79,7 @@ python -m pytest tests
 cd kinematics && python -m pytest tests
 ```
 
-The first has 45 tests (vision, camera modes, CAD) and the second has 24. The live test table in
+The first has 37 tests (vision, camera control, CAD) and the second has 24. The live test table in
 [docs/integration_testing.md](docs/integration_testing.md) still has to be filled in with a real camera.
 
 ## How it fits together
@@ -103,7 +101,7 @@ model instead of the 2D window. In the browser, `gestures.py` reads the camera i
 | `sim.py` | Member 3 | pygame drawing, speed-limited motion, workspace circles, gripper cue. |
 | `main.py`, `calibrate.py` | Member 4 | Main loop (mouse / camera mode) and camera calibration. |
 | `sim_browser.py`, `web/` | Member 4 | The 3D simulation: both arms, loads, torque, sorting, record and replay, the moving view, and the parts view (`web/parts.html`, see [its README](web/parts/README.md)). |
-| `gestures.py` | Members 1 and 4 | Palm and full-arm camera modes for the browser. |
+| `gestures.py` | Members 1 and 4 | Palm and finger control with the camera, for the browser. |
 | `cad/` | Member 4 | Blender models, STEP file, renders, drawings, parts lists. |
 | `docs/` | all | Report sections. Start at [docs/report.md](docs/report.md). |
 
@@ -164,7 +162,7 @@ at full stretch.
 * Simulation only: no real arm was built or measured. Torque and strength are estimates.
 * Weak motors follow a simple model: how fast a joint slows or sinks is estimated, with an assumed gearbox friction.
 * Loads do not tip over or bounce, and their weights are typical values.
-* One camera estimates depth from the size of the hand, so full-arm mode is less exact than palm mode. Good light helps.
+* One camera estimates depth from the size of the hand, so forward and back is less exact than left and right. Good light helps.
 
 ## Credits
 
