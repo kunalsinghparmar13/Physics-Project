@@ -20,7 +20,7 @@ The site sleeps when nobody uses it, so the first visit can take about a minute.
 Open <https://scara-robot-arm.onrender.com> in Chrome. The second tab, <https://scara-robot-arm.onrender.com/arm>, is
 the new robot arm.
 
-To run it on your own computer, which makes the camera control smoother, use [uv](https://docs.astral.sh/uv/).
+To run it on your own computer, which makes the SCARA smoother, use [uv](https://docs.astral.sh/uv/).
 There is nothing else to install. In the project folder:
 
 ```bash
@@ -49,8 +49,8 @@ On the SCARA, the gripper follows your palm the same way.
 
 Your fingers move the robot's fingers, and a pinch or a fist closes the grip. To pick up a load,
 go over it, lower your hand, close it, and raise it again. Lower and open it to put the load down.
-The text under the camera picture gives the next step. Pictures are read by the program
-you opened, on your own computer or on the online server, and are not saved.
+The text under the camera picture gives the next step. Pictures are read on your own
+computer and are not saved. Online, if your browser can't read them itself, the page says so and sends them to the server.
 
 
 ## Put it online (Render)
@@ -58,9 +58,9 @@ you opened, on your own computer or on the online server, and are not saved.
 `render.yaml` and `Dockerfile` run the 3D simulation as a website. On [render.com](https://render.com), choose
 **New > Blueprint**, pick this repository and press **Apply**. After that, every push to `main` goes online by itself.
 
-- Everyone who opens the SCARA tab moves the same arm, and only one person at a time can use the camera.
-- Camera pictures go to the online server to be read. They are not saved.
-- Online, the camera control reads only about 2 or 3 pictures a second on the free plan, so the arm lags. Run it on your own computer for smooth control.
+- Everyone who opens the SCARA tab moves the same arm. Each visitor has their own new robot arm.
+- The visitor's browser finds the hand (`web/hands.js`, the same maths as `gestures.py`), so camera pictures don't travel to the server.
+- The SCARA still lags a little online, because the team's simulation runs on the server.
 
 ## Install with pip
 

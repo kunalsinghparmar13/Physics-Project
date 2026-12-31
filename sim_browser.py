@@ -9,7 +9,8 @@ It listens on this computer only, unless HOST says otherwise (render.yaml does, 
 "See parts" on either tab opens /parts (web/parts.html), which pulls the arm apart and names its main parts.
 
 "Use my camera" on either tab controls the arm with the palm and five fingers of one hand.
-The page opens the camera and gestures.py reads the pictures. It needs two more packages:
+The page opens the camera and gestures.py reads the pictures (online, web/hands.js does it in the visitor's browser).
+It needs two more packages:
 
     uv run --no-project --python 3.12 --with pygame --with opencv-python --with "mediapipe<0.10.22" python sim_browser.py
 """
@@ -38,7 +39,7 @@ WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 eyes = {"tracker": None, "lock": threading.Lock()}
 FILES = {"/parts": ("parts.html", "text/html; charset=utf-8"), "/web/parts.js": ("parts.js", "text/javascript; charset=utf-8"),
          "/web/replay.js": ("replay.js", "text/javascript; charset=utf-8"),
-         "/web/view.js": ("view.js", "text/javascript; charset=utf-8"), "/web/camera.js": ("camera.js", "text/javascript; charset=utf-8"),
+         "/web/view.js": ("view.js", "text/javascript; charset=utf-8"), "/web/camera.js": ("camera.js", "text/javascript; charset=utf-8"), "/web/hands.js": ("hands.js", "text/javascript; charset=utf-8"),
          "/web/load.js": ("load.js", "text/javascript; charset=utf-8"), "/web/torque.js": ("torque.js", "text/javascript; charset=utf-8"),
          "/web/scara_mass.json": ("scara_mass.json", "application/json"), "/web/arm_mass.json": ("arm_mass.json", "application/json"), "/web/scara_robot.json": ("scara_robot.json", "application/json"), "/web/scara_robot.bin": ("scara_robot.bin", "application/octet-stream"), "/arm": ("robot_arm.html", "text/html; charset=utf-8"), "/web/robot_arm.json": ("robot_arm.json", "application/json"), "/web/robot_arm.bin": ("robot_arm.bin", "application/octet-stream")}
 
