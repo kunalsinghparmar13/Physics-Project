@@ -17,14 +17,17 @@ The site sleeps when nobody uses it, so the first visit can take about a minute.
 
 ## Quick start: the 3D simulation
 
-With [uv](https://docs.astral.sh/uv/) there is nothing else to install. In the project folder:
+Open <https://scara-robot-arm.onrender.com> in Chrome. The second tab, <https://scara-robot-arm.onrender.com/arm>, is
+the new robot arm.
+
+To run it on your own computer, which makes the camera control smoother, use [uv](https://docs.astral.sh/uv/).
+There is nothing else to install. In the project folder:
 
 ```bash
 uv run --no-project --python 3.12 --with pygame --with opencv-python --with "mediapipe<0.10.22" python sim_browser.py
 ```
 
-Then open <http://localhost:8765> in Chrome. The second tab, <http://localhost:8765/arm>, is
-the new robot arm. If you used `pip` as below, run `python sim_browser.py` instead.
+The program prints the address to open in Chrome. If you used `pip` as below, run `python sim_browser.py` instead.
 
 What you can do on both tabs:
 
@@ -46,8 +49,8 @@ On the SCARA, the gripper follows your palm the same way.
 
 Your fingers move the robot's fingers, and a pinch or a fist closes the grip. To pick up a load,
 go over it, lower your hand, close it, and raise it again. Lower and open it to put the load down.
-The text under the camera picture gives the next step. Pictures go only to the program on your own
-computer and are not saved.
+The text under the camera picture gives the next step. Pictures are read by the program
+you opened, on your own computer or on the online server, and are not saved.
 
 
 ## Put it online (Render)
@@ -76,7 +79,7 @@ Newer versions dropped it: `vision.py` then switches to the Tasks API, which nee
 
 | Command | What it does |
 |---|---|
-| `python sim_browser.py` | The 3D simulation above, at <http://localhost:8765>. |
+| `python sim_browser.py` | The 3D simulation, on your own computer. Online: <https://scara-robot-arm.onrender.com>. |
 | `python main.py mouse` | Flat 2D window. The arm follows the mouse. Hold the left button to close the gripper. No camera needed. |
 | `python main.py camera` | Flat 2D window. The arm follows your index fingertip. Pinch to close the gripper. |
 | `python main.py camera 1` | Same, with camera index 1 (try this if the window is black). |
