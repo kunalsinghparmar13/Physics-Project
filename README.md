@@ -7,6 +7,9 @@ it into two joint angles, and a simulated two-link SCARA arm moves its tip there
 Pinching thumb and index finger closes the gripper. The arm exists only as a
 simulation, with CAD models that show what a physical arm would look like.
 
+**Try it online:** [SCARA](https://scara-robot-arm.onrender.com) and [new robot arm](https://scara-robot-arm.onrender.com/arm).
+The site sleeps when nobody uses it, so the first visit can take about a minute.
+
 | SCARA (team code) | New robot arm |
 |---|---|
 | ![White SCARA with a two-jaw gripper](cad/renders_robot/full_arm.png) | ![Upright five-axis arm with a hand](cad/renders_arm/full_arm.png) |
@@ -54,7 +57,7 @@ computer and are not saved.
 
 - Everyone who opens the SCARA tab moves the same arm, and only one person at a time can use the camera.
 - Camera pictures go to the online server to be read. They are not saved.
-- On the free plan the camera control is too slow to use. Run it on your own computer for that.
+- Online, the camera control reads only about 2 or 3 pictures a second on the free plan, so the arm lags. Run it on your own computer for smooth control.
 
 ## Install with pip
 
