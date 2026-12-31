@@ -165,3 +165,19 @@ def test_tracker_learns_the_start_and_then_follows_the_palm():
     for i in range(41, 100):
         now = t.update(rgb, i / 30)["hand"]["move"]
     assert now[0] - out[-1][0] > 2 and abs(now[2]) < .5
+
+
+def test_picture_edge_is_full_where_the_hand_still_fits():
+    a = 16 / 9
+    assert G.picture_edge(.5, .5, 1, a) == (0, 0)
+    assert G.picture_edge(.88, .5, 1, a)[0] > .99 and G.picture_edge(.12, .5, 1, a)[0] < -.99
+    assert G.picture_edge(.5, .25, 1, a)[1] > .99
+    assert G.picture_edge(.7, .5, 1.4, a)[0] > G.picture_edge(.7, .5, 1, a)[0]      # a nearer hand needs more room
+
+
+def test_tipping_the_palm_forward_is_measured_from_the_start():
+    def tipped(deg):
+        c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+        return [(x, y * c + z * s, y * s + z * c) for x, y, z in hand()]
+    assert abs(G.palm_slope(tipped(30)) - 30) < .5 and abs(G.palm_slope(tipped(-20)) + 20) < .5
+    assert G.interp(8, *G.TIP) == 0 and G.interp(32, *G.TIP) == 40 and G.interp(-15, *G.TIP) == 0

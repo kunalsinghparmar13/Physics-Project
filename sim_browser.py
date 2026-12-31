@@ -5,7 +5,7 @@
 This runs the project's own main.py, kinematics and sim.py unchanged. Only the window is
 replaced: each drawn frame goes to the page, and the page's mouse comes back as the mouse.
 The first tab shows the arm as a 3D model (web/scara_robot.html) that follows the angles from sim.py.
-It listens on this computer only. The second tab, /arm, shows the new robot arm in 3D (web/robot_arm.html).
+It listens on this computer only, unless HOST says otherwise (render.yaml does, to put it online). The second tab, /arm, shows the new robot arm in 3D (web/robot_arm.html).
 "See parts" on either tab opens /parts (web/parts.html), which pulls the arm apart and names its main parts.
 
 "Use my camera" on either tab controls the arm with the palm and five fingers of one hand.
@@ -19,6 +19,7 @@ import math
 import os
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 os.environ["SDL_VIDEODRIVER"] = "dummy"
@@ -28,9 +29,11 @@ import config  # noqa: E402
 import main  # noqa: E402
 import sim  # noqa: E402
 
+HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", 8765))
+MAX_BODY = 4_000_000             # bytes; a camera picture is about 0.2 million
 mouse = {"pos": (400, 350), "down": False}
-state = {"png": b"", "info": {}}
+state = {"png": b"", "info": {}, "asked": 0.0}       # asked: when a page last wanted the flat drawing
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 eyes = {"tracker": None, "lock": threading.Lock()}
 FILES = {"/parts": ("parts.html", "text/html; charset=utf-8"), "/web/parts.js": ("parts.js", "text/javascript; charset=utf-8"),
@@ -118,6 +121,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/frame":
+            state["asked"] = time.monotonic()
             self.reply(state["png"], "image/png")
         elif self.path == "/state":
             self.reply(json.dumps(state["info"]).encode(), "application/json")
@@ -129,7 +133,12 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(PAGE.encode(), "text/html; charset=utf-8")
 
     def do_POST(self):
-        body = self.rfile.read(int(self.headers["Content-Length"]))
+        size = self.headers.get("Content-Length", "")
+        if not size.isdigit() or int(size) > MAX_BODY:
+            self.close_connection = True
+            self.send_error(413 if size.isdigit() else 411)
+            return
+        body = self.rfile.read(int(size))
         if self.path.startswith("/camera/"):
             try:
                 out = start_tracker() or {} if self.path == "/camera/start" else see(body, *(q.partition("=")[2] for q in self.path.partition("?")[2].split("&")))
@@ -155,9 +164,10 @@ def patch():
 
     def draw_and_share(self, t1, t2, target=None, pinch=False, clamped=False):
         draw(self, t1, t2, target=target, pinch=pinch, clamped=clamped)
-        buf = io.BytesIO()
-        pygame.image.save(self.screen, buf, "frame.png")
-        state["png"] = buf.getvalue()
+        if not state["png"] or time.monotonic() - state["asked"] < 2:      # the 3D pages don't use it, so don't waste time on it
+            buf = io.BytesIO()
+            pygame.image.save(self.screen, buf, "frame.png")
+            state["png"] = buf.getvalue()
         x = sim.L1 * math.cos(self.t1) + sim.L2 * math.cos(self.t1 + self.t2)
         y = sim.L1 * math.sin(self.t1) + sim.L2 * math.sin(self.t1 + self.t2)
         state["info"] = dict(theta1=math.degrees(self.t1), theta2=math.degrees(self.t2), tip=[x, y], target=list(target), closed=bool(pinch), clamped=bool(clamped), fps=self.clock.get_fps())
@@ -167,7 +177,7 @@ def patch():
 
 if __name__ == "__main__":
     patch()
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     print(f"open http://localhost:{PORT}", flush=True)
     try:

@@ -1,8 +1,8 @@
 # gestures.py -- owner: Member 1 (Vision Engineer, "Eyes")
 """Control the arm with the palm of one hand, using all 21 hand points of the camera picture.
 
-The palm's movement right, up and forward moves the robot hand the same way and its tilt rolls the hand. Each finger
-moves the matching robot finger. Movements count from a start pose learned in the first second.
+The palm's movement right, up and forward moves the robot hand the same way, its sideways tilt rolls the hand, and
+tipping the fingers towards the camera bends the wrist. Each finger moves the matching robot finger. Movements count from a start pose learned in the first second.
 
 vision.py keeps its simple fingertip tracker for main.py; this module is used by sim_browser.py.
 The maths needs no camera and is tested in tests/test_gestures.py. Image points are mirrored, 0..1, y down.
@@ -29,6 +29,10 @@ FIST_ON, FIST_OFF = (105, 120), (85, 100)   # least bend of the index finger, an
 THUMB_UP = 0.75                         # fist with the thumb further than this from the index tip, in palm widths: thumb stays out
 PINCH_ON, PINCH_OFF = 0.38, 0.55        # thumb tip to index tip, in palm widths
 START_CM, VIEW_CM = 50.0, 41.0          # usual distance of the hand, and the height a webcam sees there
+SIDE_CM, TOP_CM = 8.7, 10.3             # room the hand itself needs at the side and at the top of the picture
+# change of the palm's measured slope -> how far the fingers are really tipped towards the camera, degrees. Below 9 it can be
+# an effect of the hand's place in the picture. Tipping them away from the camera cannot be measured well enough to use.
+TIP = ((9, 21, 32, 47), (0, 25, 40, 50))
 START_FRAMES = 12                       # pictures used to learn the start pose
 
 
@@ -157,6 +161,20 @@ def palm_move(u, v, near, aspect):
     return ((u - 0.5) * aspect * VIEW_CM / near, (0.5 - v) * VIEW_CM / near, START_CM * (1 - 1 / near))
 
 
+def picture_edge(u, v, near, aspect):
+    """How far the palm is from the middle towards the side (-1 left, 1 right) and the top (1) of the picture, where
+    1 is as far as the whole hand still fits in."""
+    side = (u - 0.5) / max(0.5 - SIDE_CM / VIEW_CM * near / aspect, 0.15)
+    top = (0.5 - v) / max(0.5 - TOP_CM / VIEW_CM * near, 0.22)
+    return max(-1.0, min(1.0, side)), max(-1.0, min(1.0, top))
+
+
+def palm_slope(world):
+    """Slope of the palm from wrist to middle knuckle in degrees, + = knuckles nearer the camera."""
+    d = sub(world[9], world[0])
+    return math.degrees(math.atan2(-d[2], math.hypot(d[0], d[1])))
+
+
 class Calibration:
     """Learns the user's open hand: from the first 15 pictures, then from any straighter finger."""
 
@@ -195,6 +213,7 @@ class GestureTracker:
         self.hands.reset()                                  # forget where the hand was
         self.f, self.fingers = {}, Calibration()
         self.pinch, self.fist, self.spot, self.ref, self.sizes = False, False, None, None, []
+        self.slopes, self.level, self.tip = [], None, 0.0
 
     def smooth(self, name, x, t, **k):
         return self.f.setdefault(name, OneEuro(**k))(x, t)
@@ -228,11 +247,17 @@ class GestureTracker:
         sizes = (size, palm_scale(world, img, aspect))
         if self.ref is None:                                # distance is measured from where the hand started
             self.sizes = [s for s in self.sizes if abs(s[0] / size - 1) < 0.12] + [sizes]
+            self.slopes = (self.slopes + [palm_slope(world)])[-START_FRAMES:]
             if len(self.sizes) >= START_FRAMES:
+                self.level = sorted(self.slopes)[len(self.slopes) // 2]
                 self.ref = [max(sorted(c)[len(c) // 2], 1e-9) for c in zip(*self.sizes)]
         # either measure can shrink when the hand turns or closes, so take the larger
         near = max(s / r for s, r in zip(sizes, self.ref)) if self.ref else 1.0
         near = min(max(self.smooth("near", near, t, cutoff=0.8, beta=0.8), 0.4), 3.0)
         u, v = self.smooth("u", u, t), self.smooth("v", v, t)
-        return dict(ok=True, hint="", hand=dict(points=img, bends=bends, pinch=self.pinch, u=u, v=v, near=near,
+        if self.ref and not self.pinch and sum(bends[1:]) < 2.0:            # a closing hand keeps its last tip
+            self.tip = interp(palm_slope(world) - self.level, *TIP)
+        side, top = picture_edge(u, v, near, aspect)
+        return dict(ok=True, hint="", hand=dict(points=img, bends=bends, pinch=self.pinch, u=u, v=v, near=near, side=side, top=top,
+                    tip=self.smooth("tip", self.tip, t, cutoff=1.0, beta=0.02),
                     move=palm_move(u, v, near, aspect) if self.ref else None, tilt=self.smooth("tilt", tilt, t, cutoff=1.0, beta=0.02)))

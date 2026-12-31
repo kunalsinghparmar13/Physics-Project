@@ -46,6 +46,16 @@ go over it, lower your hand, close it, and raise it again. Lower and open it to 
 The text under the camera picture gives the next step. Pictures go only to the program on your own
 computer and are not saved.
 
+
+## Put it online (Render)
+
+`render.yaml` and `Dockerfile` run the 3D simulation as a website. On [render.com](https://render.com), choose
+**New > Blueprint**, pick this repository and press **Apply**. After that, every push to `main` goes online by itself.
+
+- Everyone who opens the SCARA tab moves the same arm, and only one person at a time can use the camera.
+- Camera pictures go to the online server to be read. They are not saved.
+- On the free plan the camera control is too slow to use. Run it on your own computer for that.
+
 ## Install with pip
 
 Python **3.9 – 3.12** (MediaPipe has no wheels for newer Pythons yet).

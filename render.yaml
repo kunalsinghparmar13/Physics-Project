@@ -1,0 +1,18 @@
+# Render Blueprint: puts the 3D simulation (sim_browser.py) online as one web service.
+# On render.com choose New > Blueprint, pick this repository and press Apply.
+services:
+  - type: web
+    name: scara-robot-arm
+    runtime: docker              # hand tracking needs Linux graphics libraries, see Dockerfile
+    dockerfilePath: ./Dockerfile
+    plan: free                   # costs nothing; "0.5c-512mb" or bigger makes the camera control faster
+    region: singapore
+    branch: main
+    numInstances: 1              # the arm's position lives in the program, so there must be only one copy
+    healthCheckPath: /state
+    autoDeployTrigger: commit    # every push to main goes online by itself
+    envVars:
+      - key: HOST
+        value: 0.0.0.0           # accept visitors from outside; on your own computer it stays 127.0.0.1
+      - key: PORT
+        value: "10000"
